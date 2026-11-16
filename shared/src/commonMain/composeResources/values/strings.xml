@@ -25,6 +25,7 @@
     <string name="home_show_onboarding">Показати онбординг ще раз</string>
     <string name="auth_title">Вхід</string>
     <string name="auth_subtitle">Доступ для студентів університету.</string>
+    <string name="auth_brand_headline">Курси, заявки й налаштування в одному застосунку.</string>
     <string name="auth_email">Електронна пошта</string>
     <string name="auth_password">Пароль</string>
     <string name="auth_show_password">Показати</string>

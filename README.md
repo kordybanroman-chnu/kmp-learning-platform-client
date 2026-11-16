@@ -4,7 +4,7 @@
 
 UI і логіка написані один раз на Kotlin Multiplatform (Compose Multiplatform) і працюють на Android і Desktop. Різні лише точки входу і кілька платформних функцій.
 
-На цьому етапі виконана лабораторна 6: мережевий стек авторизації на Ktor, безпечне зберігання токенів на KSafe, автоматичне оновлення токенів, MVI-екран входу зі снекбаром і навігація за ознакою авторизованого користувача.
+На цьому етапі виконана лабораторна 7: онбординг і вхід мають compact і expanded розмітку на `WindowSizeClass`. На expanded онбординг ділиться на ілюстрацію і текст, а вхід на брендовану панель і форму.
 
 ## Структура
 
@@ -25,7 +25,7 @@ UI і логіка написані один раз на Kotlin Multiplatform (C
 │       │       ├── domain/        репозиторії та use cases
 │       │       ├── settings/      multiplatform-settings
 │       │       ├── theme/         кольори, типографіка, MaterialTheme
-│       │       └── ui/            онбординг, вхід, налаштування
+│       │       └── ui/            онбординг, вхід, adaptive, налаштування
 │       ├── androidMain/  actual-реалізації для Android
 │       └── jvmMain/      actual-реалізації для Desktop
 └── gradle/        версії залежностей
@@ -44,11 +44,11 @@ UI і логіка написані один раз на Kotlin Multiplatform (C
 - Токени: сесія з `accessToken`, `refreshToken` і часом закінчення лежить у `TokenStore` на KSafe. Android: `KSafe(context)` з Keystore, Desktop: `KSafe()` на JVM.
 - Автооновлення: `NetworkAuthRepository.refreshIfNeeded()` перевіряє термін дії перед відображенням і оновлює сесію через `refresh`. Помилка оновлення очищає токени і повертає застосунок на екран входу.
 - Головний екран як налаштування: тема, мова, повторний онбординг, вихід. Вихід очищає токени через `SignOutUseCase` і веде на екран входу. Стан зберігається через multiplatform-settings.
+- Адаптивна розмітка: `ui/adaptive/WindowWidthClass.kt` переводить `WindowSizeClass` у Compact або Expanded; Expanded вмикається від 600 dp. Compact тримає колонку до 600 dp, Expanded показує дві панелі для онбордингу й входу. Клас вікна перераховується при зміні розміру вікна.
 - Новий стиль: зелена палітра, картки з радіусом 16, типографіка Inter, сегментовані перемикачі, онбординг з ілюстраціями. Світла, темна і системна тема; системну ознаку «темно» дає `isSystemInDarkTheme()`.
 - Іконка застосунку: біла «L» на зеленій плитці; адаптивна іконка Android з монохромним шаром для Themed icons.
 - Локалізація українською та англійською без перезапуску застосунку.
 - Логування через kermit з тегом `LearningPlatform` і Ktor `Logging`.
-- Тести: MVI онбордингу, валідація входу, ефекти снекбару, оновлення сесії, стартовий екран, Koin-граф.
 
 Динамічні кольори Material You і палітра KDE у темі не застосовуються: кольори завжди беруться з палітри застосунку.
 
@@ -59,8 +59,9 @@ UI і логіка написані один раз на Kotlin Multiplatform (C
 ```bash
 ./gradlew :androidApp:assembleDebug
 ./gradlew :desktopApp:run
-./gradlew :shared:jvmTest
 ```
+
+Desktop-запуск використовує JetBrains Runtime 21 через toolchain у `desktopApp/build.gradle.kts`. На XWayland OpenJDK 21 не передає зміну розміру вікна в AWT, тому контент обрізався або лишав чорні смуги. JBR обробляє resize коректно.
 
 Тестові дані мока: `student1@example.com`, пароль `learning2026`.
 
@@ -83,3 +84,14 @@ Desktop-пакет збирається у `.deb`, `.msi` або `.dmg` чере
 | Обробка помилок і снекбар | `AuthEffect.ShowError`, `SnackbarHost` у `AuthScreen.kt` |
 | Головний екран і перехід після входу | `ui/home/HomeScreen.kt`, `App.kt` |
 | Навігація за ознакою авторизації | `ui/main/MainViewModel.kt`, `App.kt` |
+
+## Відповідність лабораторній 7
+
+| Вимога | Де в коді |
+| --- | --- |
+| `WindowSizeClass` | `ui/adaptive/WindowWidthClass.kt`, `org.jetbrains.compose.material3.adaptive:adaptive` у `libs.versions.toml` |
+| Compact | вікна до 599 dp: онбординг тримає колонку до 600 dp, форма входу до 400 dp; обидва екрани без навігації; `CompactOnboarding` і `CompactAuth` |
+| Expanded | від 600 dp дві панелі: ілюстрація і текст в онбордингу, брендова панель і форма у вході; `ExpandedOnboarding` і `ExpandedAuth` |
+| Онбординг | `ui/onboarding/OnboardingScreen.kt`: спільний pager, окремі compact і expanded розкладки |
+| Вхід | `ui/auth/AuthScreen.kt`: спільні поля, окремі compact і expanded розкладки |
+| Перебудова при зміні вікна | `currentWindowWidthClass()` читає `WindowAdaptiveInfo` і перераховується під час resize |

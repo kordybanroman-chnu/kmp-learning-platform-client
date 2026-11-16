@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Learning Platform · дизайн, версія 2</title>
+<title>Learning Platform · compact</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -119,6 +119,22 @@
   }
   .logo.sm { width: 24px; height: 24px; border-radius: 8px; font-size: 12px; }
 
+  .preview-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: flex-end; }
+  .variant-switch { display: inline-flex; gap: 2px; padding: 4px; border-radius: 12px; background: var(--surface-2); }
+  .variant-switch a {
+    display: inline-flex;
+    align-items: center;
+    height: 32px;
+    padding: 0 14px;
+    border-radius: 9px;
+    color: var(--text-3);
+    font-size: 12px;
+    line-height: 16px;
+    font-weight: 500;
+    text-decoration: none;
+  }
+  .variant-switch a:hover { color: var(--text); }
+  .variant-switch a.is-on { background: var(--raised); color: var(--text); box-shadow: var(--shadow-sm); }
   .theme-switch { display: inline-flex; gap: 4px; padding: 4px; border-radius: 12px; background: var(--surface-2); }
   .theme-switch button {
     height: 32px;
@@ -668,77 +684,19 @@
   .dot { width: 6px; height: 6px; border-radius: 999px; background: var(--border-strong); }
   .dot.is-on { width: 20px; background: var(--accent); }
 
-  /* desktop */
-  .desktop-wrap { overflow-x: auto; border-radius: 16px; }
-  .desktop {
-    width: 1280px;
-    height: 800px;
-    display: flex;
-    overflow: hidden;
-    border-radius: 16px;
-    border: 1px solid var(--frame);
-    background: var(--canvas);
-    color: var(--text);
-    box-shadow: 0 24px 48px -32px rgba(10, 20, 15, 0.4);
-  }
-  html[data-theme="dark"] .desktop { box-shadow: 0 24px 48px -20px rgba(0, 0, 0, 0.85); }
-  .rail { flex: 0 0 240px; display: flex; flex-direction: column; padding: 20px 16px; background: var(--surface); border-right: 1px solid var(--border); }
-  .rail-brand { display: flex; align-items: center; gap: 10px; padding: 4px 8px; font-size: 14px; line-height: 20px; font-weight: 600; }
-  .rail-nav { display: flex; flex-direction: column; gap: 2px; margin-top: 26px; }
-  .rail-item {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    height: 40px;
-    padding: 0 12px;
-    border-radius: 10px;
-    color: var(--text-2);
-    font-size: 13px;
-    line-height: 18px;
-    font-weight: 500;
-    text-decoration: none;
-  }
-  .rail-item .icon { width: 20px; height: 20px; color: var(--text-3); }
-  .rail-item:hover { background: var(--surface-2); color: var(--text); }
-  .rail-item.is-active { background: var(--accent-soft); color: var(--accent); }
-  .rail-item.is-active .icon { color: var(--accent); }
-  .rail-user { display: flex; align-items: center; gap: 10px; margin-top: auto; padding: 14px 8px 4px; border-top: 1px solid var(--border); }
-  .rail-user .avatar { width: 32px; height: 32px; font-size: 11px; }
-  .rail-name { display: block; font-size: 13px; line-height: 18px; font-weight: 500; }
-  .rail-mail { display: block; margin-top: 1px; font-size: 11px; line-height: 14px; color: var(--text-3); }
-
-  .desk-main { flex: 1; min-width: 0; padding: 28px 36px; overflow: hidden; }
-  .desk-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; margin-bottom: 22px; }
-  .desk-head h1 { margin: 0; font-size: 28px; line-height: 34px; font-weight: 600; letter-spacing: -0.02em; }
-  .desk-head p { margin: 4px 0 0; font-size: 14px; line-height: 20px; color: var(--text-3); }
-  .desk-head .btn { height: 40px; }
-
-  .course-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
-  .course-card { padding: 20px; transition: border-color 120ms ease, transform 120ms ease, box-shadow 120ms ease; }
-  .course-card:hover { border-color: var(--border-strong); transform: translateY(-1px); box-shadow: 0 10px 24px -14px rgba(20, 32, 28, 0.25); }
-  .course-card .avatar-square { width: 44px; height: 44px; border-radius: 13px; font-size: 16px; }
-  .course-card h2 { margin: 14px 0 2px; font-size: 17px; line-height: 24px; font-weight: 600; letter-spacing: -0.01em; }
-  .course-card .price { font-size: 20px; line-height: 28px; }
-  .course-card-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 18px; }
-  .detail-link { display: inline-flex; align-items: center; gap: 6px; padding: 0; border: 0; background: none; color: var(--accent); font-size: 13px; line-height: 18px; font-weight: 600; cursor: pointer; }
-  .detail-link .icon { width: 16px; height: 16px; }
-  .detail-link:hover { color: var(--accent-hover); }
-
-  .flow { padding: 6px 16px; }
-  .flow-card { margin-top: 16px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; padding: 20px; }
-  .flow-card .flow-step { display: flex; gap: 12px; padding: 0; border: 0; }
-  .flow-card .flow-step p { margin: 2px 0 0; }
-  .desk-note { margin: 16px 0 0; font-size: 12px; line-height: 16px; color: var(--text-3); }
-
-  .table-card { border-radius: 16px; overflow: hidden; background: var(--surface); border: 1px solid var(--border); box-shadow: var(--shadow-card); }
-  .table { width: 100%; border-collapse: collapse; }
-  .table th { padding: 12px 20px; background: var(--surface-2); color: var(--text-3); font-size: 12px; line-height: 16px; font-weight: 500; text-align: left; }
-  .table th.num { text-align: right; }
-  .table td { padding: 16px 20px; border-top: 1px solid var(--border); font-size: 14px; line-height: 20px; font-variant-numeric: tabular-nums; }
-  .table tr:hover td { background: var(--surface-2); }
-  .table .id { font-size: 15px; font-weight: 600; }
-  .table .chev-cell { width: 56px; text-align: right; }
-  .table .chev-cell .chev { margin-left: auto; }
+  /* auth */
+  .auth-screen { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: center; padding: 0 20px 10px; }
+  .auth-brand { display: flex; flex-direction: column; align-items: center; text-align: center; }
+  .auth-logo { width: 56px; height: 56px; display: grid; place-items: center; border-radius: 18px; background: var(--accent); color: var(--on-accent); font-size: 24px; line-height: 1; font-weight: 700; box-shadow: 0 10px 24px -14px rgba(14, 124, 102, 0.6); }
+  .auth-title { margin: 14px 0 0; font-size: 28px; line-height: 34px; font-weight: 600; letter-spacing: -0.02em; }
+  .auth-sub { margin: 6px 0 0; font-size: 13px; line-height: 18px; color: var(--text-3); }
+  .auth-form { margin-top: 28px; }
+  .input-wrap { position: relative; }
+  .input-wrap .input { padding-right: 78px; }
+  .input-action { position: absolute; right: 8px; top: 50%; height: 32px; padding: 0 8px; border: 0; border-radius: 8px; background: none; color: var(--accent); font-size: 12px; line-height: 16px; font-weight: 500; cursor: pointer; transform: translateY(-50%); }
+  .input-action:hover { background: var(--accent-soft); }
+  .auth-submit { margin-top: 20px; }
+  .auth-note { margin: 16px 0 0; font-size: 12px; line-height: 16px; color: var(--text-3); text-align: center; }
 
   .removed { margin: 20px 0 0; padding: 0; list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: 10px 24px; }
   .removed li { display: flex; gap: 12px; padding: 14px 16px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); color: var(--text-2); font-size: 13px; line-height: 20px; box-shadow: var(--shadow-card); }
@@ -755,7 +713,7 @@
     .preview-bar { padding: 10px 16px; }
     .preview-brand span { display: none; }
     .section-head { margin-top: 48px; }
-    .desk-main { padding: 24px; }
+    .preview-actions { justify-content: flex-start; }
   }
 </style>
 </head>
@@ -816,20 +774,26 @@
   <div class="preview-brand">
     <span class="logo">L</span>
     Learning Platform
-    <span>дизайн, версія 2</span>
+    <span>дизайн, версія 2 · compact</span>
   </div>
-  <div class="theme-switch" role="group" aria-label="Тема макета">
-    <button type="button" data-theme-btn="light" aria-pressed="true">Світла</button>
-    <button type="button" data-theme-btn="dark" aria-pressed="false">Темна</button>
+  <div class="preview-actions">
+    <nav class="variant-switch" aria-label="Макет">
+      <a class="is-on" href="compact.html" aria-current="page">Compact</a>
+      <a href="expanded.html">Expanded</a>
+    </nav>
+    <div class="theme-switch" role="group" aria-label="Тема макета">
+      <button type="button" data-theme-btn="light" aria-pressed="true">Світла</button>
+      <button type="button" data-theme-btn="dark" aria-pressed="false">Темна</button>
+    </div>
   </div>
 </header>
 
 <main class="sheet">
 
   <section class="intro">
-    <h1>Дизайн Learning Platform, версія 2</h1>
-    <p>Вигляд робочого продукту без візуального шуму. Ті самі дані й ті самі правила, але тепер це схоже на застосунок, який можна випустити: картки, м'які тіні, іконки, статус-чіпи й звична навігація. Нічого зайвого поверх даних з API.</p>
-    <p class="small">Inter, радіуси 12-16, один акцент, м'які кольори статусів. Перемикач теми вгорі змінює всі макети.</p>
+    <h1>Learning Platform, версія 2: compact</h1>
+    <p>Телефонний макет для вікон до 599 dp. Ті самі дані й правила, що в expanded-макеті: картки, м'які тіні, статус-чіпи й нижня навігація. Нічого зайвого поверх даних з API.</p>
+    <p class="small">Inter, радіуси 12-16, один акцент. Другий макет для вікон від 840 dp лежить у <code>expanded.html</code>.</p>
   </section>
 
   <section class="system" aria-label="Дизайн-система">
@@ -865,7 +829,7 @@
   </section>
 
   <div class="section-head">
-    <h2>Телефон</h2>
+    <h2>Compact</h2>
     <span>390 × 844 · світла й темна тема</span>
   </div>
 
@@ -917,6 +881,44 @@
               <span class="dot is-on"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span>
             </div>
             <button class="btn btn-primary btn-lg btn-block" type="button">Далі</button>
+          </div>
+        </div>
+      </div>
+    </figure>
+
+    <figure class="device">
+      <figcaption>Вхід <span>compact</span></figcaption>
+      <div class="phone">
+        <div class="statusbar">
+          <span>9:41</span>
+          <span class="status-icons">
+            <svg class="si" viewBox="0 0 16 12" width="15" height="11"><use href="#i-signal"/></svg>
+            <svg class="si" viewBox="0 0 16 12" width="15" height="11"><use href="#i-wifi"/></svg>
+            <svg class="si" viewBox="0 0 22 12" width="20" height="11"><use href="#i-battery"/></svg>
+          </span>
+        </div>
+        <div class="app">
+          <div class="auth-screen">
+            <div class="auth-brand">
+              <span class="auth-logo">L</span>
+              <h1 class="auth-title">Вхід</h1>
+              <p class="auth-sub">Доступ для студентів університету.</p>
+            </div>
+            <div class="auth-form">
+              <div class="field">
+                <label for="compact-email">Електронна пошта</label>
+                <input class="input" id="compact-email" type="email" placeholder="student1@example.com">
+              </div>
+              <div class="field">
+                <label for="compact-password">Пароль</label>
+                <div class="input-wrap">
+                  <input class="input" id="compact-password" type="password" value="password">
+                  <button class="input-action" type="button">Показати</button>
+                </div>
+              </div>
+              <button class="btn btn-primary btn-block btn-lg auth-submit" type="button">Увійти</button>
+              <p class="auth-note">Немає акаунта? Зверніться до деканату.</p>
+            </div>
           </div>
         </div>
       </div>
@@ -1410,6 +1412,10 @@
                 Показати онбординг ще раз
                 <svg class="chev" viewBox="0 0 24 24"><use href="#i-chevron"/></svg>
               </button>
+              <button class="link-row" type="button" style="border-top: 1px solid var(--border); color: var(--danger);">
+                Вийти з акаунта
+                <svg class="chev" viewBox="0 0 24 24"><use href="#i-chevron"/></svg>
+              </button>
             </div>
           </div>
           <nav class="tabbar" aria-label="Основна навігація">
@@ -1500,183 +1506,6 @@
   </div>
 
   <div class="section-head">
-    <h2>Десктоп</h2>
-    <span>1280 × 800 · каталог і заявки</span>
-  </div>
-
-  <div class="devices" style="flex-direction: column; gap: 32px;">
-
-    <figure class="device" style="width: 100%;">
-      <figcaption>Каталог курсів <span>сітка карток замість таблиці</span></figcaption>
-      <div class="desktop-wrap">
-        <div class="desktop">
-          <aside class="rail">
-            <div class="rail-brand"><span class="logo">L</span>Learning Platform</div>
-            <nav class="rail-nav">
-              <a class="rail-item is-active" href="#">
-                <svg class="icon" viewBox="0 0 24 24"><use href="#i-book"/></svg>
-                Каталог
-              </a>
-              <a class="rail-item" href="#">
-                <svg class="icon" viewBox="0 0 24 24"><use href="#i-doc"/></svg>
-                Мої заявки
-              </a>
-              <a class="rail-item" href="#">
-                <svg class="icon" viewBox="0 0 24 24"><use href="#i-sliders"/></svg>
-                Налаштування
-              </a>
-            </nav>
-            <div class="rail-user">
-              <span class="avatar">ОП</span>
-              <span>
-                <span class="rail-name">Олена Петренко</span>
-                <span class="rail-mail">student1@example.com</span>
-              </span>
-            </div>
-          </aside>
-          <main class="desk-main">
-            <div class="desk-head">
-              <div>
-                <h1>Каталог курсів</h1>
-                <p>3 курси доступні для запису</p>
-              </div>
-              <button class="btn btn-secondary" type="button">
-                <svg class="icon" viewBox="0 0 24 24"><use href="#i-refresh"/></svg>
-                Оновити
-              </button>
-            </div>
-
-            <div class="course-grid">
-              <article class="card course-card">
-                <span class="avatar-square">О</span>
-                <h2>Основи C#</h2>
-                <span class="price">1&nbsp;200,00&nbsp;₴</span>
-                <div class="course-card-foot">
-                  <span class="chip chip-accent no-dot">30 місць</span>
-                  <button class="detail-link" type="button">Деталі <svg class="icon" viewBox="0 0 24 24"><use href="#i-arrow"/></svg></button>
-                </div>
-              </article>
-              <article class="card course-card">
-                <span class="avatar-square">A</span>
-                <h2>ASP.NET Core API</h2>
-                <span class="price">1&nbsp;800,00&nbsp;₴</span>
-                <div class="course-card-foot">
-                  <span class="chip chip-accent no-dot">20 місць</span>
-                  <button class="detail-link" type="button">Деталі <svg class="icon" viewBox="0 0 24 24"><use href="#i-arrow"/></svg></button>
-                </div>
-              </article>
-              <article class="card course-card">
-                <span class="avatar-square muted">M</span>
-                <h2>MongoDB для .NET</h2>
-                <span class="price">1&nbsp;500,00&nbsp;₴</span>
-                <div class="course-card-foot">
-                  <span class="chip chip-neutral no-dot">Місць немає</span>
-                  <button class="detail-link" type="button">Деталі <svg class="icon" viewBox="0 0 24 24"><use href="#i-arrow"/></svg></button>
-                </div>
-              </article>
-            </div>
-
-            <div class="card flow-card">
-              <div class="flow-step">
-                <span class="flow-num">1</span>
-                <div><strong>Подайте заявку</strong><p>Оберіть курси, кількість місць і графік.</p></div>
-              </div>
-              <div class="flow-step">
-                <span class="flow-num">2</span>
-                <div><strong>Підтвердіть місця</strong><p>Місця резервуються після підтвердження.</p></div>
-              </div>
-              <div class="flow-step">
-                <span class="flow-num">3</span>
-                <div><strong>Слідкуйте за статусом</strong><p>Статус оновлюється під час обробки.</p></div>
-              </div>
-            </div>
-            <p class="desk-note">Ціни вказані за одне місце.</p>
-          </main>
-        </div>
-      </div>
-    </figure>
-
-    <figure class="device" style="width: 100%;">
-      <figcaption>Мої заявки <span>таблиця зі статусами</span></figcaption>
-      <div class="desktop-wrap">
-        <div class="desktop">
-          <aside class="rail">
-            <div class="rail-brand"><span class="logo">L</span>Learning Platform</div>
-            <nav class="rail-nav">
-              <a class="rail-item" href="#">
-                <svg class="icon" viewBox="0 0 24 24"><use href="#i-book"/></svg>
-                Каталог
-              </a>
-              <a class="rail-item is-active" href="#">
-                <svg class="icon" viewBox="0 0 24 24"><use href="#i-doc"/></svg>
-                Мої заявки
-              </a>
-              <a class="rail-item" href="#">
-                <svg class="icon" viewBox="0 0 24 24"><use href="#i-sliders"/></svg>
-                Налаштування
-              </a>
-            </nav>
-            <div class="rail-user">
-              <span class="avatar">ОП</span>
-              <span>
-                <span class="rail-name">Олена Петренко</span>
-                <span class="rail-mail">student1@example.com</span>
-              </span>
-            </div>
-          </aside>
-          <main class="desk-main">
-            <div class="desk-head">
-              <div>
-                <h1>Мої заявки</h1>
-                <p>Олена Петренко · 3 заявки</p>
-              </div>
-              <button class="btn btn-secondary" type="button">
-                <svg class="icon" viewBox="0 0 24 24"><use href="#i-refresh"/></svg>
-                Оновити
-              </button>
-            </div>
-
-            <div class="table-card">
-              <table class="table">
-                <thead>
-                  <tr>
-                    <th style="width: 160px;">№</th>
-                    <th style="width: 220px;">Дата</th>
-                    <th>Статус</th>
-                    <th></th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr>
-                    <td class="id">#1042</td>
-                    <td>12.03.2026</td>
-                    <td><span class="chip chip-warn">Подано</span></td>
-                    <td class="chev-cell"><svg class="chev" viewBox="0 0 24 24"><use href="#i-chevron"/></svg></td>
-                  </tr>
-                  <tr>
-                    <td class="id">#1019</td>
-                    <td>18.01.2026</td>
-                    <td><span class="chip chip-neutral">Завершено</span></td>
-                    <td class="chev-cell"><svg class="chev" viewBox="0 0 24 24"><use href="#i-chevron"/></svg></td>
-                  </tr>
-                  <tr>
-                    <td class="id">#0984</td>
-                    <td>05.11.2025</td>
-                    <td><span class="chip chip-danger">Скасовано</span></td>
-                    <td class="chev-cell"><svg class="chev" viewBox="0 0 24 24"><use href="#i-chevron"/></svg></td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-            <p class="desk-note">Статус оновлює сервер під час обробки заявки.</p>
-          </main>
-        </div>
-      </div>
-    </figure>
-
-  </div>
-
-  <div class="section-head">
     <h2>Що змінилося</h2>
     <span>після першої редакції</span>
   </div>
@@ -1687,7 +1516,8 @@
     <li>Статуси стали чіпами з м'яким фоном і крапкою, але без шести кричущих кольорів.</li>
     <li>Форма заявки отримала липку панель з сумою і кнопкою, як у чекауті.</li>
     <li>Налаштування зібрані в картки з сегментованими перемикачами замість голих рядків.</li>
-    <li>Десктоп отримав нормальний сайдбар, сітку карток і таблицю в картці.</li>
+    <li>Екран входу з'явився після лабораторної 5 і доданий у compact та expanded.</li>
+    <li>Макет розділено на compact і expanded. Розширений варіант: <a href="expanded.html">expanded.html</a>.</li>
   </ul>
 
   <p class="foot-note">Повна специфікація: <code>docs/design/v2/spec.md</code>. Макети статичні: кнопки не виконують дій.</p>

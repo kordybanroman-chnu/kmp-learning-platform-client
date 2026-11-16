@@ -33,6 +33,7 @@ import org.koin.compose.viewmodel.koinViewModel
 import org.koin.dsl.koinConfiguration
 import rommmmaha.learning_platform_client.data.auth.KSafeTokenStore
 import rommmmaha.learning_platform_client.di.appModule
+import rommmmaha.learning_platform_client.domain.auth.IsAuthorizedUseCase
 import rommmmaha.learning_platform_client.domain.auth.SignOutUseCase
 import rommmmaha.learning_platform_client.domain.onboarding.RestartOnboardingUseCase
 import rommmmaha.learning_platform_client.platform.LocalAppLocale
@@ -69,6 +70,7 @@ private fun AppContent() {
   val userSettings = koinInject<UserSettings>()
   val restartOnboarding = koinInject<RestartOnboardingUseCase>()
   val signOut = koinInject<SignOutUseCase>()
+  val isAuthorized = koinInject<IsAuthorizedUseCase>()
   val platformOwner = LocalViewModelStoreOwner.current
   val owner: ViewModelStoreOwner = platformOwner ?: rememberViewModelStoreOwner(parent = null)
   val scope = rememberCoroutineScope()
@@ -109,7 +111,7 @@ private fun AppContent() {
                 OnboardingScreen(
                   onFinished = {
                     backStack.clear()
-                    backStack.add(AuthKey)
+                    backStack.add(if (isAuthorized()) HomeKey else AuthKey)
                   },
                 )
               }

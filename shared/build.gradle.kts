@@ -26,14 +26,6 @@ kotlin {
     androidResources {
       enable = true
     }
-    withHostTest {
-      isIncludeAndroidResources = true
-    }
-    withDeviceTestBuilder {
-      sourceSetTreeName = "test"
-    }.configure {
-      instrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-    }
   }
 
   sourceSets {
@@ -44,6 +36,7 @@ kotlin {
       implementation(libs.compose.runtime)
       implementation(libs.compose.foundation)
       implementation(libs.compose.material3)
+      implementation(libs.compose.material3.adaptive)
       implementation(libs.compose.ui)
       implementation(libs.compose.components.resources)
       implementation(libs.androidx.lifecycle.viewmodelCompose)
@@ -64,11 +57,6 @@ kotlin {
       implementation(libs.ktor.client.auth)
       implementation(libs.ktor.client.logging)
       implementation(libs.kotlinx.serialization.json)
-    }
-    commonTest.dependencies {
-      implementation(libs.kotlin.test)
-      implementation(libs.kotlinx.coroutines.test)
-      implementation(libs.multiplatform.settings.test)
     }
   }
 }

@@ -18,7 +18,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeContentPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -47,6 +49,8 @@ import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
+import rommmmaha.learning_platform_client.ui.adaptive.WindowWidthClass
+import rommmmaha.learning_platform_client.ui.adaptive.currentWindowWidthClass
 import rommmmaha.learning_platform_client.ui.components.LogoMark
 
 import kmp_learning_platform_client.shared.generated.resources.Res
@@ -96,6 +100,7 @@ fun OnboardingScreen(
   val state by viewModel.state.collectAsState()
   val pagerState = rememberPagerState(pageCount = { slides.size })
   val scope = rememberCoroutineScope()
+  val widthClass = currentWindowWidthClass()
 
   LaunchedEffect(pagerState.currentPage) {
     viewModel.onIntent(OnboardingIntent.PageChanged(pagerState.currentPage))
@@ -104,106 +109,267 @@ fun OnboardingScreen(
     if (state.isFinished) onFinished()
   }
 
-  Column(
+  val onSkip: () -> Unit = { viewModel.onIntent(OnboardingIntent.Skip) }
+  val onNext: () -> Unit = {
+    if (state.isLastPage) {
+      viewModel.onIntent(OnboardingIntent.Finish)
+    } else {
+      scope.launch { pagerState.animateScrollToPage(pagerState.currentPage + 1) }
+    }
+  }
+
+  when (widthClass) {
+    WindowWidthClass.Expanded -> ExpandedOnboarding(
+      state = state,
+      pagerState = pagerState,
+      onSkip = onSkip,
+      onNext = onNext,
+    )
+
+    WindowWidthClass.Compact -> CompactOnboarding(
+      state = state,
+      pagerState = pagerState,
+      onSkip = onSkip,
+      onNext = onNext,
+    )
+  }
+}
+
+@Composable
+private fun CompactOnboarding(
+  state: OnboardingUiState,
+  pagerState: PagerState,
+  onSkip: () -> Unit,
+  onNext: () -> Unit,
+) {
+  Box(
+    modifier = Modifier.fillMaxSize(),
+    contentAlignment = Alignment.TopCenter,
+  ) {
+    Column(
+      modifier = Modifier
+        .fillMaxHeight()
+        .widthIn(max = 600.dp)
+        .fillMaxWidth()
+        .safeContentPadding()
+        .padding(vertical = 16.dp),
+    ) {
+      OnboardingHeader(
+        state = state,
+        onSkip = onSkip,
+        horizontalPadding = 20.dp,
+      )
+
+      HorizontalPager(
+        state = pagerState,
+        contentPadding = PaddingValues(horizontal = 20.dp),
+        pageSpacing = 20.dp,
+        modifier = Modifier
+          .fillMaxWidth()
+          .weight(1f)
+          .padding(top = 16.dp),
+      ) { page ->
+        val slide = slides[page]
+        OnboardingPage(
+          page = page,
+          title = stringResource(slide.title),
+          body = stringResource(slide.body),
+        )
+      }
+
+      Spacer(Modifier.height(12.dp))
+
+      OnboardingDots(
+        page = state.page,
+        modifier = Modifier.fillMaxWidth(),
+      )
+
+      Spacer(Modifier.height(16.dp))
+
+      OnboardingNextButton(
+        state = state,
+        onNext = onNext,
+        modifier = Modifier
+          .fillMaxWidth()
+          .padding(horizontal = 20.dp)
+          .height(48.dp),
+      )
+    }
+  }
+}
+
+@Composable
+private fun ExpandedOnboarding(
+  state: OnboardingUiState,
+  pagerState: PagerState,
+  onSkip: () -> Unit,
+  onNext: () -> Unit,
+) {
+  HorizontalPager(
+    state = pagerState,
+    pageSpacing = 24.dp,
     modifier = Modifier
       .fillMaxSize()
       .safeContentPadding()
-      .padding(vertical = 16.dp),
-  ) {
+      .padding(24.dp),
+  ) { page ->
     Row(
-      modifier = Modifier
-        .fillMaxWidth()
-        .height(48.dp)
-        .padding(horizontal = 20.dp),
-      verticalAlignment = Alignment.CenterVertically,
+      modifier = Modifier.fillMaxSize(),
+      horizontalArrangement = Arrangement.spacedBy(24.dp),
     ) {
-      LogoMark(size = 28.dp)
-      Spacer(Modifier.width(10.dp))
-      Text(
-        text = stringResource(Res.string.app_name),
-        style = MaterialTheme.typography.titleSmall,
-        color = MaterialTheme.colorScheme.onSurface,
-      )
-      Spacer(Modifier.weight(1f))
-      if (!state.isLastPage) {
-        TextButton(
-          onClick = { viewModel.onIntent(OnboardingIntent.Skip) },
-          contentPadding = PaddingValues(horizontal = 8.dp),
+      BoxWithConstraints(
+        modifier = Modifier
+          .weight(1f)
+          .fillMaxHeight(),
+      ) {
+        val cardWidth = (maxWidth * 0.82f).coerceIn(240.dp, 380.dp)
+        IllustrationPanel(
+          page = page,
+          modifier = Modifier.fillMaxSize(),
+          cardWidth = cardWidth,
+        )
+      }
+
+      Column(
+        modifier = Modifier
+          .weight(1f)
+          .fillMaxHeight()
+          .padding(horizontal = 40.dp, vertical = 28.dp),
+      ) {
+        OnboardingHeader(
+          state = state,
+          onSkip = onSkip,
+          horizontalPadding = 0.dp,
+        )
+
+        val slide = slides[page]
+        Column(
+          modifier = Modifier
+            .fillMaxWidth()
+            .weight(1f),
+          verticalArrangement = Arrangement.Center,
         ) {
           Text(
-            text = stringResource(Res.string.onboarding_skip),
-            style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.colorScheme.primary,
+            text = stringResource(slide.title),
+            style = MaterialTheme.typography.displayLarge.copy(
+              fontSize = 40.sp,
+              lineHeight = 48.sp,
+              letterSpacing = (-0.8).sp,
+            ),
+            textAlign = TextAlign.Start,
+          )
+          Spacer(Modifier.height(12.dp))
+          Text(
+            text = stringResource(slide.body),
+            style = MaterialTheme.typography.bodyLarge.copy(
+              fontSize = 17.sp,
+              lineHeight = 28.sp,
+            ),
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+          )
+        }
+
+        Row(
+          modifier = Modifier.fillMaxWidth(),
+          verticalAlignment = Alignment.CenterVertically,
+        ) {
+          OnboardingDots(page = state.page)
+          Spacer(Modifier.weight(1f))
+          OnboardingNextButton(
+            state = state,
+            onNext = onNext,
+            modifier = Modifier
+              .width(220.dp)
+              .height(48.dp),
           )
         }
       }
     }
+  }
+}
 
-    HorizontalPager(
-      state = pagerState,
-      contentPadding = PaddingValues(horizontal = 20.dp),
-      pageSpacing = 20.dp,
-      modifier = Modifier
-        .fillMaxWidth()
-        .weight(1f)
-        .padding(top = 16.dp),
-    ) { page ->
-      val slide = slides[page]
-      OnboardingPage(
-        page = page,
-        title = stringResource(slide.title),
-        body = stringResource(slide.body),
-      )
-    }
-
-    Spacer(Modifier.height(12.dp))
-
-    Row(
-      modifier = Modifier.fillMaxWidth(),
-      horizontalArrangement = Arrangement.Center,
-      verticalAlignment = Alignment.CenterVertically,
-    ) {
-      slides.indices.forEach { index ->
-        val active = index == state.page
-        Box(
-          modifier = Modifier
-            .padding(horizontal = 3.dp)
-            .size(width = if (active) 20.dp else 6.dp, height = 6.dp)
-            .clip(CircleShape)
-            .background(
-              if (active) {
-                MaterialTheme.colorScheme.primary
-              } else {
-                MaterialTheme.colorScheme.outlineVariant
-              },
-            ),
+@Composable
+private fun OnboardingHeader(
+  state: OnboardingUiState,
+  onSkip: () -> Unit,
+  horizontalPadding: Dp,
+) {
+  Row(
+    modifier = Modifier
+      .fillMaxWidth()
+      .height(48.dp)
+      .padding(horizontal = horizontalPadding),
+    verticalAlignment = Alignment.CenterVertically,
+  ) {
+    LogoMark(size = 28.dp)
+    Spacer(Modifier.width(10.dp))
+    Text(
+      text = stringResource(Res.string.app_name),
+      style = MaterialTheme.typography.titleSmall,
+      color = MaterialTheme.colorScheme.onSurface,
+    )
+    Spacer(Modifier.weight(1f))
+    if (!state.isLastPage) {
+      TextButton(
+        onClick = onSkip,
+        contentPadding = PaddingValues(horizontal = 8.dp),
+      ) {
+        Text(
+          text = stringResource(Res.string.onboarding_skip),
+          style = MaterialTheme.typography.labelLarge,
+          color = MaterialTheme.colorScheme.primary,
         )
       }
     }
+  }
+}
 
-    Spacer(Modifier.height(16.dp))
-
-    Button(
-      onClick = {
-        if (state.isLastPage) {
-          viewModel.onIntent(OnboardingIntent.Finish)
-        } else {
-          scope.launch { pagerState.animateScrollToPage(pagerState.currentPage + 1) }
-        }
-      },
-      modifier = Modifier
-        .fillMaxWidth()
-        .padding(horizontal = 20.dp)
-        .height(48.dp),
-      shape = MaterialTheme.shapes.medium,
-    ) {
-      Text(
-        text = stringResource(
-          if (state.isLastPage) Res.string.onboarding_start else Res.string.onboarding_next,
-        ),
-        style = MaterialTheme.typography.labelLarge,
+@Composable
+private fun OnboardingDots(
+  page: Int,
+  modifier: Modifier = Modifier,
+) {
+  Row(
+    modifier = modifier,
+    horizontalArrangement = Arrangement.Center,
+    verticalAlignment = Alignment.CenterVertically,
+  ) {
+    slides.indices.forEach { index ->
+      val active = index == page
+      Box(
+        modifier = Modifier
+          .padding(horizontal = 3.dp)
+          .size(width = if (active) 20.dp else 6.dp, height = 6.dp)
+          .clip(CircleShape)
+          .background(
+            if (active) {
+              MaterialTheme.colorScheme.primary
+            } else {
+              MaterialTheme.colorScheme.outlineVariant
+            },
+          ),
       )
     }
+  }
+}
+
+@Composable
+private fun OnboardingNextButton(
+  state: OnboardingUiState,
+  onNext: () -> Unit,
+  modifier: Modifier = Modifier,
+) {
+  Button(
+    onClick = onNext,
+    modifier = modifier,
+    shape = MaterialTheme.shapes.medium,
+  ) {
+    Text(
+      text = stringResource(
+        if (state.isLastPage) Res.string.onboarding_start else Res.string.onboarding_next,
+      ),
+      style = MaterialTheme.typography.labelLarge,
+    )
   }
 }
 
@@ -223,7 +389,12 @@ private fun OnboardingPage(
           .fillMaxWidth(),
         contentAlignment = Alignment.Center,
       ) {
-        IllustrationPanel(page = page, height = panelHeight)
+        IllustrationPanel(
+          page = page,
+          modifier = Modifier
+            .fillMaxWidth()
+            .height(panelHeight),
+        )
       }
       Box(
         modifier = Modifier
@@ -254,18 +425,17 @@ private fun OnboardingPage(
 @Composable
 private fun IllustrationPanel(
   page: Int,
-  height: Dp,
+  modifier: Modifier = Modifier,
+  cardWidth: Dp = 252.dp,
 ) {
   Box(
-    modifier = Modifier
-      .fillMaxWidth()
-      .height(height)
+    modifier = modifier
       .clip(RoundedCornerShape(28.dp))
       .background(MaterialTheme.colorScheme.primaryContainer),
     contentAlignment = Alignment.Center,
   ) {
     Surface(
-      modifier = Modifier.width(252.dp),
+      modifier = Modifier.width(cardWidth),
       shape = RoundedCornerShape(18.dp),
       color = MaterialTheme.colorScheme.surface,
       border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),

@@ -25,6 +25,7 @@
     <string name="home_show_onboarding">Show the onboarding again</string>
     <string name="auth_title">Sign in</string>
     <string name="auth_subtitle">Access for university students.</string>
+    <string name="auth_brand_headline">Courses, enrollments and settings in one app.</string>
     <string name="auth_email">Email</string>
     <string name="auth_password">Password</string>
     <string name="auth_show_password">Show</string>
