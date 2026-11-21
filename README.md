@@ -39,7 +39,7 @@ UI і логіка написані один раз на Kotlin Multiplatform (C
 - Koin: `di/AppModule.kt`, `KoinApplication` у `App.kt`, ViewModel-и на кожен NavEntry через `lifecycle-viewmodel-navigation3`.
 - MVI онбордингу: `OnboardingContract`, `OnboardingViewModel`, `CompleteOnboardingUseCase`, `SettingsOnboardingRepository`. Чотири слайди: каталог, запис і оплата, навчання, тести й сертифікат.
 - Екран входу: MVI з ефектами, валідація пошти і пароля, показ пароля, клавіатурні дії Next і Done. Помилки мережі й логіну показуються снекбаром через `AuthEffect.ShowError`.
-- Мережевий стек: `data/network/AuthApi` з DTO `LoginRequest`, `RefreshRequest`, `AuthResponse`, `ProblemDetails`, `KtorAuthApi` на `HttpClient` з `ContentNegotiation` і `Logging`. Базовий URL: `https://learning-platform-mock.rommmmaha.workers.dev`.
+- Мережевий стек: `data/network/AuthApi` з DTO `LoginRequest`, `RefreshRequest`, `AuthResponse`, `ProblemDetails`, `KtorAuthApi` на `HttpClient` з `ContentNegotiation` і `Logging`. Базовий URL: `https://learning-platform.r0ma.top`.
 - Авторизований клієнт: `HttpClient` з плагіном `Auth` і Bearer-токенами. При `401` клієнт викликає `POST /api/auth/refresh` і повторює запит.
 - Токени: сесія з `accessToken`, `refreshToken` і часом закінчення лежить у `TokenStore` на KSafe. Android: `KSafe(context)` з Keystore, Desktop: `KSafe()` на JVM.
 - Автооновлення: `NetworkAuthRepository.refreshIfNeeded()` перевіряє термін дії перед відображенням і оновлює сесію через `refresh`. Помилка оновлення очищає токени і повертає застосунок на екран входу.
@@ -54,7 +54,7 @@ UI і логіка написані один раз на Kotlin Multiplatform (C
 
 ## Запуск
 
-Застосунок працює з деплоєним моком `https://learning-platform-mock.rommmmaha.workers.dev`. Локальний мок з `.docs/mock` для запуску не потрібен.
+Застосунок працює з деплоєним API `https://learning-platform.r0ma.top`. Локальний мок для запуску не потрібен.
 
 ```bash
 ./gradlew :androidApp:assembleDebug
