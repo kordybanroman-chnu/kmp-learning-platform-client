@@ -51,4 +51,47 @@
     <string name="onboarding_demo_course_aspnet">ASP.NET Core API</string>
     <string name="onboarding_demo_meta_csharp">UAH 1,200.00 · 30 seats</string>
     <string name="onboarding_demo_meta_aspnet">UAH 1,800.00 · 20 seats</string>
+    <string name="catalog_title">Course catalog</string>
+    <string name="catalog_subtitle">University courses</string>
+    <string name="catalog_settings">Settings</string>
+    <string name="catalog_refresh">Refresh</string>
+    <string name="catalog_retry">Retry</string>
+    <string name="catalog_empty">The catalog is empty</string>
+    <string name="catalog_empty_hint">Try refreshing the list.</string>
+    <string name="catalog_error">Could not load the catalog</string>
+    <string name="catalog_detail_placeholder">Pick a course from the list</string>
+    <string name="catalog_back">Back</string>
+    <string name="catalog_price">UAH %1$s</string>
+    <string name="catalog_no_seats">No seats</string>
+    <string name="home_back">Back</string>
+    <string name="catalog_search">Search courses</string>
+    <string name="catalog_no_results">Nothing found</string>
+    <string name="catalog_enroll">Enroll</string>
+    <string name="catalog_enroll_hint">Seats are reserved after the enrollment is confirmed.</string>
+    <string name="catalog_enrollment_open">Enrollment open</string>
+    <string name="catalog_hours">%1$d h</string>
+    <string name="catalog_minutes">%1$d min</string>
+    <string name="catalog_overview_error">Could not load the overview</string>
+    <string name="catalog_price_per_seat">Price per seat</string>
+    <string name="catalog_program">Program</string>
+    <string name="catalog_program_empty">The program is not published yet.</string>
+    <string name="catalog_reviews">Reviews</string>
+    <string name="catalog_reviews_empty">No reviews yet.</string>
+    <string name="catalog_test">test</string>
+    <plurals name="catalog_lessons">
+        <item quantity="one">%1$d lesson</item>
+        <item quantity="other">%1$d lessons</item>
+    </plurals>
+    <plurals name="catalog_modules">
+        <item quantity="one">%1$d module</item>
+        <item quantity="other">%1$d modules</item>
+    </plurals>
+    <plurals name="catalog_reviews_count">
+        <item quantity="one">%1$d review</item>
+        <item quantity="other">%1$d reviews</item>
+    </plurals>
+    <plurals name="catalog_seats">
+        <item quantity="one">%1$d seat available</item>
+        <item quantity="other">%1$d seats available</item>
+    </plurals>
 </resources>

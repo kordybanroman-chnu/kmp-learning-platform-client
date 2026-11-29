@@ -4,7 +4,7 @@
 
 UI і логіка написані один раз на Kotlin Multiplatform (Compose Multiplatform) і працюють на Android і Desktop. Різні лише точки входу і кілька платформних функцій.
 
-На цьому етапі виконана лабораторна 7: онбординг і вхід мають compact і expanded розмітку на `WindowSizeClass`. На expanded онбординг ділиться на ілюстрацію і текст, а вхід на брендовану панель і форму.
+На цьому етапі виконана лабораторна 8: після входу відкривається каталог курсів зі списком на Paging 3. Compact показує список і деталі курсу окремими станами, expanded тримає обидві панелі поруч.
 
 ## Структура
 
@@ -25,7 +25,7 @@ UI і логіка написані один раз на Kotlin Multiplatform (C
 │       │       ├── domain/        репозиторії та use cases
 │       │       ├── settings/      multiplatform-settings
 │       │       ├── theme/         кольори, типографіка, MaterialTheme
-│       │       └── ui/            онбординг, вхід, adaptive, налаштування
+│       │       └── ui/            каталог, онбординг, вхід, adaptive, налаштування
 │       ├── androidMain/  actual-реалізації для Android
 │       └── jvmMain/      actual-реалізації для Desktop
 └── gradle/        версії залежностей
@@ -41,10 +41,14 @@ UI і логіка написані один раз на Kotlin Multiplatform (C
 - Екран входу: MVI з ефектами, валідація пошти і пароля, показ пароля, клавіатурні дії Next і Done. Помилки мережі й логіну показуються снекбаром через `AuthEffect.ShowError`.
 - Мережевий стек: `data/network/AuthApi` з DTO `LoginRequest`, `RefreshRequest`, `AuthResponse`, `ProblemDetails`, `KtorAuthApi` на `HttpClient` з `ContentNegotiation` і `Logging`. Базовий URL: `https://learning-platform.r0ma.top`.
 - Авторизований клієнт: `HttpClient` з плагіном `Auth` і Bearer-токенами. При `401` клієнт викликає `POST /api/auth/refresh` і повторює запит.
-- Токени: сесія з `accessToken`, `refreshToken` і часом закінчення лежить у `TokenStore` на KSafe. Android: `KSafe(context)` з Keystore, Desktop: `KSafe()` на JVM.
-- Автооновлення: `NetworkAuthRepository.refreshIfNeeded()` перевіряє термін дії перед відображенням і оновлює сесію через `refresh`. Помилка оновлення очищає токени і повертає застосунок на екран входу.
-- Головний екран як налаштування: тема, мова, повторний онбординг, вихід. Вихід очищає токени через `SignOutUseCase` і веде на екран входу. Стан зберігається через multiplatform-settings.
-- Адаптивна розмітка: `ui/adaptive/WindowWidthClass.kt` переводить `WindowSizeClass` у Compact або Expanded; Expanded вмикається від 600 dp. Compact тримає колонку до 600 dp, Expanded показує дві панелі для онбордингу й входу. Клас вікна перераховується при зміні розміру вікна.
+- Токени: сесія з `accessToken`, `refreshToken` і часом закінчення лежить у `TokenStore` на KSafe. Android: `KSafe(context)` з Keystore. Desktop: `KSafe()` з програмним ключем (`ksafe.jvm.keyVault=software` у `main.kt`), бо без розблокованого OS keyring KSafe відмовляється писати і сесія не зберігалася.
+- Автооновлення: `NetworkAuthRepository.refreshIfNeeded()` перевіряє термін дії перед відображенням і оновлює сесію через `refresh`. Помилка оновлення очищає токени і повертає застосунок на екран входу. Стартовий екран береться з наявності збереженої сесії, а оновлення йде до підписки на стан авторизації, тому чинна сесія не показує форму входу.
+- Каталог як головний екран: `Pager` із `PagingConfig(pageSize = 10, initialLoadSize = 10, enablePlaceholders = false)`, `CoursePagingSource` бере ключ сторінки, ставить `nextKey` з `hasNext` і повертає `LoadResult.Error` на помилку. Потік віддається через `cachedIn(viewModelScope)`. Пошук передає `search` у запит і створює новий `Pager` після 300 мс без введення.
+- Список курсу: `collectAsLazyPagingItems()`, `LazyColumn` з `itemKey { it.id }`, повідомлення з кнопкою «Повторити» на помилку. Шапка з пошуком закріплена над списком, кнопка з іконкою викликає `refresh()`; на Android те саме робить свайп вниз (`PullToRefreshBox`, на Desktop вимкнений, бо колесо миші спрацьовувало як свайп). Індикатор показує оновлення і довантаження сторінок.
+- Список-деталі: compact показує список, вибір курсу замінює його деталями з кнопкою «Назад»; expanded ділить екран на панель списку і панель деталей.
+- Огляд курсу: опис і тривалість з `/api/courses/{id}`, програма з `/api/courses/{id}/program`, рейтинг і відгуки з `/api/reviews`. Картка ціни має кнопку «Записатися», яка поки не робить запиту.
+- Екран налаштувань відкривається з каталогу: тема, мова, повторний онбординг, вихід. Вихід очищає токени через `SignOutUseCase` і веде на екран входу. Стан зберігається через multiplatform-settings.
+- Адаптивна розмітка: `ui/adaptive/WindowWidthClass.kt` переводить `WindowSizeClass` у Compact або Expanded; Expanded вмикається від 600 dp. Compact тримає колонку до 600 dp, Expanded показує дві панелі для онбордингу, входу й каталогу. Клас вікна перераховується при зміні розміру вікна.
 - Новий стиль: зелена палітра, картки з радіусом 16, типографіка Inter, сегментовані перемикачі, онбординг з ілюстраціями. Світла, темна і системна тема; системну ознаку «темно» дає `isSystemInDarkTheme()`.
 - Іконка застосунку: біла «L» на зеленій плитці; адаптивна іконка Android з монохромним шаром для Themed icons.
 - Локалізація українською та англійською без перезапуску застосунку.
@@ -58,8 +62,11 @@ UI і логіка написані один раз на Kotlin Multiplatform (C
 
 ```bash
 ./gradlew :androidApp:assembleDebug
+./gradlew :androidApp:assembleRelease
 ./gradlew :desktopApp:run
 ```
+
+Debug-APK важить близько 18 MB: R8 не вмикається, тому 15 dex-файлів містять весь Compose, Ktor, Koin і DataStore. Release проходить R8 і `shrinkResources`, тому важить близько 2,8 MB. Release підписаний debug-ключем, щоб APK ставився поверх debug-збірки; для публікації в Play потрібен власний ключ.
 
 Desktop-запуск використовує JetBrains Runtime 21 через toolchain у `desktopApp/build.gradle.kts`. На XWayland OpenJDK 21 не передає зміну розміру вікна в AWT, тому контент обрізався або лишав чорні смуги. JBR обробляє resize коректно.
 
@@ -69,7 +76,7 @@ Desktop-пакет збирається у `.deb`, `.msi` або `.dmg` чере
 
 ## Межі
 
-Каталог, запис, оплата, навчання, тести й сертифікати описані в `docs/design/SPEC.md`, макети лежать у `docs/design/index.html`, але не реалізовані. Авторизований `HttpClient` зареєстрований у Koin-графі і готовий до цих екранів, але Bearer-запитів поза `/api/auth` клієнт поки не робить.
+Каталог показує першу сторінку курсу і деталі з полів списку. Пошук, фільтри, запис, оплата, навчання, тести й сертифікати описані в `docs/design/SPEC.md` і в `docs/design/index.html`, але не реалізовані. Запит каталогу йде через авторизований `HttpClient` з Bearer-токеном.
 
 ## Відповідність лабораторній 6
 
@@ -92,6 +99,24 @@ Desktop-пакет збирається у `.deb`, `.msi` або `.dmg` чере
 | `WindowSizeClass` | `ui/adaptive/WindowWidthClass.kt`, `org.jetbrains.compose.material3.adaptive:adaptive` у `libs.versions.toml` |
 | Compact | вікна до 599 dp: онбординг тримає колонку до 600 dp, форма входу до 400 dp; обидва екрани без навігації; `CompactOnboarding` і `CompactAuth` |
 | Expanded | від 600 dp дві панелі: ілюстрація і текст в онбордингу, брендова панель і форма у вході; `ExpandedOnboarding` і `ExpandedAuth` |
-| Онбординг | `ui/onboarding/OnboardingScreen.kt`: спільний pager, окремі compact і expanded розкладки |
+| Онбординг | `ui/onboarding/OnboardingScreen.kt`: compact гортає сторінку через `HorizontalPager`; expanded має дві синхронні каруселі, ілюстрація і текст рухаються в межах своїх панелей, шапка й кнопка стоять |
 | Вхід | `ui/auth/AuthScreen.kt`: спільні поля, окремі compact і expanded розкладки |
 | Перебудова при зміні вікна | `currentWindowWidthClass()` читає `WindowAdaptiveInfo` і перераховується під час resize |
+
+## Відповідність лабораторній 8
+
+| Вимога | Де в коді |
+| --- | --- |
+| `paging-common` і `paging-compose` у commonMain | `gradle/libs.versions.toml`, `shared/build.gradle.kts` |
+| Метод API однієї сторінки | `data/network/CatalogApi.kt`: `GET /api/courses?page=&pageSize=` |
+| Елементи й ознака наступної сторінки | `CoursePageResponse`: `items` і `hasNext` |
+| Репозиторій як suspend-функція з `Result` | `domain/catalog/Catalog.kt`: `CatalogRepository.courses(page, pageSize)` |
+| Use case і DI | `LoadCoursesPageUseCase`, `di/AppModule.kt` |
+| `PagingSource` | `ui/catalog/CoursePagingSource.kt`: ключ сторінки, `nextKey` з `hasNext`, `getRefreshKey` |
+| `Pager` і `cachedIn` | `ui/catalog/CatalogViewModel.kt` |
+| Список зі стабільними ключами | `ui/catalog/CatalogScreen.kt`: `collectAsLazyPagingItems()`, `itemKey { it.id }` |
+| Пошук | `CatalogViewModel`: `debounce(300)` і `flatMapLatest`, параметр `search` у `CatalogApi` |
+| Стани refresh і append | індикатори в `CatalogScreen.kt`, `retry()` і `refresh()` |
+| Список-деталі | `CourseList` і `CourseDetails`, дві панелі на expanded |
+| Огляд курсу | `LoadCourseOverviewUseCase`, `CourseDetails.kt`: опис, програма модулів, відгуки |
+| Відкриття після входу | `App.kt`: `HomeKey` показує `CatalogScreen`, `SettingsKey` показує налаштування |

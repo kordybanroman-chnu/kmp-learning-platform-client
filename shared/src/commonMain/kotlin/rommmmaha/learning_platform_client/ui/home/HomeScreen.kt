@@ -17,6 +17,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -34,6 +35,7 @@ import rommmmaha.learning_platform_client.ui.components.SegmentedControl
 import kmp_learning_platform_client.shared.generated.resources.Res
 import kmp_learning_platform_client.shared.generated.resources.app_name
 import kmp_learning_platform_client.shared.generated.resources.home_app_section
+import kmp_learning_platform_client.shared.generated.resources.home_back
 import kmp_learning_platform_client.shared.generated.resources.home_client_subtitle
 import kmp_learning_platform_client.shared.generated.resources.home_language
 import kmp_learning_platform_client.shared.generated.resources.home_show_onboarding
@@ -50,6 +52,7 @@ import kmp_learning_platform_client.shared.generated.resources.theme_system
 @Composable
 fun HomeScreen(
   userSettings: UserSettings,
+  onBack: () -> Unit,
   onRestartOnboarding: () -> Unit,
   onSignOut: () -> Unit,
 ) {
@@ -74,6 +77,10 @@ fun HomeScreen(
         .verticalScroll(rememberScrollState())
         .padding(horizontal = 20.dp, vertical = 24.dp),
     ) {
+      OutlinedButton(onClick = onBack) {
+        Text("← " + stringResource(Res.string.home_back))
+      }
+      Spacer(Modifier.height(16.dp))
       Text(
         text = stringResource(Res.string.home_title),
         style = MaterialTheme.typography.headlineMedium,

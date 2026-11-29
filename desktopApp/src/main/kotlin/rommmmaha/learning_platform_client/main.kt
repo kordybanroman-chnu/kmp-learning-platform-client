@@ -6,13 +6,20 @@ import androidx.compose.ui.window.application
 import eu.anifantakis.lib.ksafe.KSafe
 import rommmmaha.learning_platform_client.settings.createSettings
 
-fun main() = application {
-  Window(
-    onCloseRequest = ::exitApplication,
-    title = "Learning Platform",
+fun main() {
+  if (System.getProperty("ksafe.jvm.keyVault") == null &&
+    System.getenv("KSAFE_JVM_KEY_VAULT") == null
   ) {
-    val settings = remember { createSettings() }
-    val ksafe = remember { KSafe() }
-    App(settings = settings, ksafe = ksafe)
+    System.setProperty("ksafe.jvm.keyVault", "software")
+  }
+  application {
+    Window(
+      onCloseRequest = ::exitApplication,
+      title = "Learning Platform",
+    ) {
+      val settings = remember { createSettings() }
+      val ksafe = remember { KSafe() }
+      App(settings = settings, ksafe = ksafe)
+    }
   }
 }

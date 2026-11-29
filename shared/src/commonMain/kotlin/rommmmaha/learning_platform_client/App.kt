@@ -40,6 +40,7 @@ import rommmmaha.learning_platform_client.platform.LocalAppLocale
 import rommmmaha.learning_platform_client.settings.UserSettings
 import rommmmaha.learning_platform_client.theme.LearningPlatformTheme
 import rommmmaha.learning_platform_client.ui.auth.AuthScreen
+import rommmmaha.learning_platform_client.ui.catalog.CatalogScreen
 import rommmmaha.learning_platform_client.ui.home.HomeScreen
 import rommmmaha.learning_platform_client.ui.main.MainViewModel
 import rommmmaha.learning_platform_client.ui.main.StartDestination
@@ -48,6 +49,7 @@ import rommmmaha.learning_platform_client.ui.onboarding.OnboardingScreen
 private data object OnboardingKey : NavKey
 private data object AuthKey : NavKey
 private data object HomeKey : NavKey
+private data object SettingsKey : NavKey
 
 private fun StartDestination.toKey(): NavKey = when (this) {
   StartDestination.Onboarding -> OnboardingKey
@@ -124,8 +126,14 @@ private fun AppContent() {
                 )
               }
               entry<HomeKey> {
+                CatalogScreen(
+                  onOpenSettings = { backStack.add(SettingsKey) },
+                )
+              }
+              entry<SettingsKey> {
                 HomeScreen(
                   userSettings = userSettings,
+                  onBack = { backStack.removeLastOrNull() },
                   onRestartOnboarding = {
                     restartOnboarding()
                     backStack.clear()
@@ -159,11 +167,13 @@ private fun NavKey.routeName(): String = when (this) {
   OnboardingKey -> "onboarding"
   AuthKey -> "auth"
   HomeKey -> "home"
+  SettingsKey -> "settings"
   else -> error("Unknown navigation key")
 }
 
 private fun String.toRouteKey(): NavKey = when (this) {
   "onboarding" -> OnboardingKey
   "home" -> HomeKey
+  "settings" -> SettingsKey
   else -> AuthKey
 }

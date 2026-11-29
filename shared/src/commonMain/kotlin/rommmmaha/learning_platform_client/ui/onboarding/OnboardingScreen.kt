@@ -1,8 +1,12 @@
 package rommmmaha.learning_platform_client.ui.onboarding
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.AnimationVector1D
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -14,11 +18,14 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.requiredWidth
 import androidx.compose.foundation.layout.safeContentPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.rememberPagerState
@@ -34,18 +41,25 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
+import kotlin.math.roundToInt
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
@@ -109,28 +123,33 @@ fun OnboardingScreen(
     if (state.isFinished) onFinished()
   }
 
-  val onSkip: () -> Unit = { viewModel.onIntent(OnboardingIntent.Skip) }
-  val onNext: () -> Unit = {
-    if (state.isLastPage) {
-      viewModel.onIntent(OnboardingIntent.Finish)
-    } else {
-      scope.launch { pagerState.animateScrollToPage(pagerState.currentPage + 1) }
+  LaunchedEffect(widthClass) {
+    if (widthClass == WindowWidthClass.Compact && pagerState.currentPage != state.page) {
+      pagerState.scrollToPage(state.page)
     }
   }
+
+  val onSkip: () -> Unit = { viewModel.onIntent(OnboardingIntent.Skip) }
 
   when (widthClass) {
     WindowWidthClass.Expanded -> ExpandedOnboarding(
       state = state,
-      pagerState = pagerState,
       onSkip = onSkip,
-      onNext = onNext,
+      onPageChanged = { viewModel.onIntent(OnboardingIntent.PageChanged(it)) },
+      onFinish = { viewModel.onIntent(OnboardingIntent.Finish) },
     )
 
     WindowWidthClass.Compact -> CompactOnboarding(
       state = state,
       pagerState = pagerState,
       onSkip = onSkip,
-      onNext = onNext,
+      onNext = {
+        if (state.isLastPage) {
+          viewModel.onIntent(OnboardingIntent.Finish)
+        } else {
+          scope.launch { pagerState.animateScrollToPage(pagerState.currentPage + 1) }
+        }
+      },
     )
   }
 }
@@ -201,18 +220,37 @@ private fun CompactOnboarding(
 @Composable
 private fun ExpandedOnboarding(
   state: OnboardingUiState,
-  pagerState: PagerState,
   onSkip: () -> Unit,
-  onNext: () -> Unit,
+  onPageChanged: (Int) -> Unit,
+  onFinish: () -> Unit,
 ) {
-  HorizontalPager(
-    state = pagerState,
-    pageSpacing = 24.dp,
+  val lastPage = slides.lastIndex
+  val scope = rememberCoroutineScope()
+  val pageOffset = remember { Animatable(state.page.toFloat()) }
+
+  LaunchedEffect(state.page) {
+    if (pageOffset.value.roundToInt() != state.page) {
+      pageOffset.animateTo(state.page.toFloat())
+    }
+  }
+
+  val settle: (Int) -> Unit = { target ->
+    scope.launch {
+      pageOffset.animateTo(target.toFloat(), tween(durationMillis = 280))
+      onPageChanged(target)
+    }
+  }
+
+  val onNext: () -> Unit = {
+    if (state.isLastPage) onFinish() else settle(state.page + 1)
+  }
+
+  Box(
     modifier = Modifier
       .fillMaxSize()
       .safeContentPadding()
       .padding(24.dp),
-  ) { page ->
+  ) {
     Row(
       modifier = Modifier.fillMaxSize(),
       horizontalArrangement = Arrangement.spacedBy(24.dp),
@@ -222,12 +260,32 @@ private fun ExpandedOnboarding(
           .weight(1f)
           .fillMaxHeight(),
       ) {
+        val paneWidthPx = with(LocalDensity.current) { maxWidth.toPx() }
         val cardWidth = (maxWidth * 0.82f).coerceIn(240.dp, 380.dp)
-        IllustrationPanel(
-          page = page,
-          modifier = Modifier.fillMaxSize(),
-          cardWidth = cardWidth,
-        )
+        Box(
+          modifier = Modifier
+            .fillMaxSize()
+            .clip(RoundedCornerShape(28.dp))
+            .background(MaterialTheme.colorScheme.primaryContainer)
+            .pageSwipe(pageOffset, paneWidthPx, lastPage, scope, settle),
+        ) {
+          PaneCarousel(pageOffset = pageOffset.value) { page ->
+            Surface(
+              modifier = Modifier.width(cardWidth),
+              shape = RoundedCornerShape(18.dp),
+              color = MaterialTheme.colorScheme.surface,
+              border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+              shadowElevation = 8.dp,
+            ) {
+              Box(
+                modifier = Modifier.padding(16.dp),
+                contentAlignment = Alignment.Center,
+              ) {
+                IllustrationContent(page)
+              }
+            }
+          }
+        }
       }
 
       Column(
@@ -242,38 +300,50 @@ private fun ExpandedOnboarding(
           horizontalPadding = 0.dp,
         )
 
-        val slide = slides[page]
-        Column(
+        BoxWithConstraints(
           modifier = Modifier
-            .fillMaxWidth()
-            .weight(1f),
-          verticalArrangement = Arrangement.Center,
+            .weight(1f)
+            .fillMaxWidth(),
         ) {
-          Text(
-            text = stringResource(slide.title),
-            style = MaterialTheme.typography.displayLarge.copy(
-              fontSize = 40.sp,
-              lineHeight = 48.sp,
-              letterSpacing = (-0.8).sp,
-            ),
-            textAlign = TextAlign.Start,
-          )
-          Spacer(Modifier.height(12.dp))
-          Text(
-            text = stringResource(slide.body),
-            style = MaterialTheme.typography.bodyLarge.copy(
-              fontSize = 17.sp,
-              lineHeight = 28.sp,
-            ),
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-          )
+          val textWidthPx = with(LocalDensity.current) { maxWidth.toPx() }
+          Box(
+            modifier = Modifier
+              .fillMaxSize()
+              .pageSwipe(pageOffset, textWidthPx, lastPage, scope, settle),
+          ) {
+            PaneCarousel(pageOffset = pageOffset.value) { page ->
+              val slide = slides[page]
+              Column(modifier = Modifier.fillMaxWidth()) {
+                Text(
+                  text = stringResource(slide.title),
+                  style = MaterialTheme.typography.displayLarge.copy(
+                    fontSize = 40.sp,
+                    lineHeight = 48.sp,
+                    letterSpacing = (-0.8).sp,
+                  ),
+                  textAlign = TextAlign.Start,
+                )
+                Spacer(Modifier.height(12.dp))
+                Text(
+                  text = stringResource(slide.body),
+                  style = MaterialTheme.typography.bodyLarge.copy(
+                    fontSize = 17.sp,
+                    lineHeight = 28.sp,
+                  ),
+                  color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+              }
+            }
+          }
         }
 
         Row(
           modifier = Modifier.fillMaxWidth(),
           verticalAlignment = Alignment.CenterVertically,
         ) {
-          OnboardingDots(page = state.page)
+          OnboardingDots(
+            page = pageOffset.value.roundToInt().coerceIn(0, lastPage),
+          )
           Spacer(Modifier.weight(1f))
           OnboardingNextButton(
             state = state,
@@ -282,6 +352,59 @@ private fun ExpandedOnboarding(
               .width(220.dp)
               .height(48.dp),
           )
+        }
+      }
+    }
+  }
+}
+
+private fun Modifier.pageSwipe(
+  pageOffset: Animatable<Float, AnimationVector1D>,
+  pageWidthPx: Float,
+  lastPage: Int,
+  scope: CoroutineScope,
+  settle: (Int) -> Unit,
+): Modifier = pointerInput(pageWidthPx, lastPage) {
+  if (pageWidthPx <= 0f) return@pointerInput
+  detectHorizontalDragGestures(
+    onHorizontalDrag = { change, dragAmount ->
+      change.consume()
+      scope.launch {
+        pageOffset.snapTo(
+          (pageOffset.value - dragAmount / pageWidthPx)
+            .coerceIn(0f, lastPage.toFloat()),
+        )
+      }
+    },
+    onDragEnd = {
+      settle(pageOffset.value.roundToInt().coerceIn(0, lastPage))
+    },
+  )
+}
+
+@Composable
+private fun PaneCarousel(
+  pageOffset: Float,
+  modifier: Modifier = Modifier,
+  pageContent: @Composable (Int) -> Unit,
+) {
+  BoxWithConstraints(modifier = modifier.clipToBounds()) {
+    val pageWidth = maxWidth
+    val pageWidthPx = with(LocalDensity.current) { pageWidth.toPx() }
+    Row(
+      modifier = Modifier
+        .offset { IntOffset((-pageOffset * pageWidthPx).roundToInt(), 0) }
+        .wrapContentWidth(unbounded = true, align = Alignment.Start)
+        .fillMaxHeight(),
+    ) {
+      slides.indices.forEach { index ->
+        Box(
+          modifier = Modifier
+            .requiredWidth(pageWidth)
+            .fillMaxHeight(),
+          contentAlignment = Alignment.Center,
+        ) {
+          pageContent(index)
         }
       }
     }
@@ -445,14 +568,19 @@ private fun IllustrationPanel(
         modifier = Modifier.padding(16.dp),
         contentAlignment = Alignment.Center,
       ) {
-        when (page) {
-          0 -> CatalogIllustration()
-          1 -> EnrollmentIllustration()
-          2 -> LearningIllustration()
-          else -> ProgressIllustration()
-        }
+        IllustrationContent(page)
       }
     }
+  }
+}
+
+@Composable
+private fun IllustrationContent(page: Int) {
+  when (page) {
+    0 -> CatalogIllustration()
+    1 -> EnrollmentIllustration()
+    2 -> LearningIllustration()
+    else -> ProgressIllustration()
   }
 }
 

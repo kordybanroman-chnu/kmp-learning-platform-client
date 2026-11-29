@@ -68,16 +68,31 @@ fun LogoMark(
 @Composable
 fun AppCard(
   modifier: Modifier = Modifier,
+  onClick: (() -> Unit)? = null,
   content: @Composable ColumnScope.() -> Unit,
 ) {
-  Surface(
-    modifier = modifier,
-    shape = RoundedCornerShape(16.dp),
-    color = MaterialTheme.colorScheme.surface,
-    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-    shadowElevation = 1.dp,
-  ) {
-    Column(content = content)
+  val shape = RoundedCornerShape(16.dp)
+  if (onClick == null) {
+    Surface(
+      modifier = modifier,
+      shape = shape,
+      color = MaterialTheme.colorScheme.surface,
+      border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+      shadowElevation = 1.dp,
+    ) {
+      Column(content = content)
+    }
+  } else {
+    Surface(
+      onClick = onClick,
+      modifier = modifier,
+      shape = shape,
+      color = MaterialTheme.colorScheme.surface,
+      border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+      shadowElevation = 1.dp,
+    ) {
+      Column(content = content)
+    }
   }
 }
 

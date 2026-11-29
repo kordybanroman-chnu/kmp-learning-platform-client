@@ -26,6 +26,7 @@ class MainViewModel(
 
   init {
     viewModelScope.launch {
+      refreshSession()
       authRepository.isAuthorized.collect { authorized ->
         _start.value = when {
           !isOnboardingCompleted() -> StartDestination.Onboarding
@@ -34,14 +35,11 @@ class MainViewModel(
         }
       }
     }
-    viewModelScope.launch {
-      refreshSession()
-    }
   }
 
   private fun resolveStart(): StartDestination = when {
     !isOnboardingCompleted() -> StartDestination.Onboarding
-    !authRepository.isAuthorized.value -> StartDestination.Auth
+    authRepository.currentUser() == null -> StartDestination.Auth
     else -> StartDestination.Home
   }
 }

@@ -51,4 +51,55 @@
     <string name="onboarding_demo_course_aspnet">ASP.NET Core API</string>
     <string name="onboarding_demo_meta_csharp">1 200,00 ₴ · 30 місць</string>
     <string name="onboarding_demo_meta_aspnet">1 800,00 ₴ · 20 місць</string>
+    <string name="catalog_title">Каталог курсів</string>
+    <string name="catalog_subtitle">Курси університету</string>
+    <string name="catalog_settings">Налаштування</string>
+    <string name="catalog_refresh">Оновити</string>
+    <string name="catalog_retry">Повторити</string>
+    <string name="catalog_empty">Каталог порожній</string>
+    <string name="catalog_empty_hint">Спробуйте оновити список.</string>
+    <string name="catalog_error">Не вдалося завантажити каталог</string>
+    <string name="catalog_detail_placeholder">Оберіть курс зі списку</string>
+    <string name="catalog_back">Назад</string>
+    <string name="catalog_price">%1$s ₴</string>
+    <string name="catalog_no_seats">Місць немає</string>
+    <string name="home_back">Назад</string>
+    <string name="catalog_search">Пошук курсів</string>
+    <string name="catalog_no_results">Нічого не знайдено</string>
+    <string name="catalog_enroll">Записатися</string>
+    <string name="catalog_enroll_hint">Місця резервуються після підтвердження заявки.</string>
+    <string name="catalog_enrollment_open">Набір відкрито</string>
+    <string name="catalog_hours">%1$d год</string>
+    <string name="catalog_minutes">%1$d хв</string>
+    <string name="catalog_overview_error">Не вдалося завантажити огляд</string>
+    <string name="catalog_price_per_seat">Ціна за місце</string>
+    <string name="catalog_program">Програма</string>
+    <string name="catalog_program_empty">Програма ще не опублікована.</string>
+    <string name="catalog_reviews">Відгуки</string>
+    <string name="catalog_reviews_empty">Відгуків ще немає.</string>
+    <string name="catalog_test">тест</string>
+    <plurals name="catalog_lessons">
+        <item quantity="one">%1$d урок</item>
+        <item quantity="few">%1$d уроки</item>
+        <item quantity="many">%1$d уроків</item>
+        <item quantity="other">%1$d уроків</item>
+    </plurals>
+    <plurals name="catalog_modules">
+        <item quantity="one">%1$d модуль</item>
+        <item quantity="few">%1$d модулі</item>
+        <item quantity="many">%1$d модулів</item>
+        <item quantity="other">%1$d модулів</item>
+    </plurals>
+    <plurals name="catalog_reviews_count">
+        <item quantity="one">%1$d відгук</item>
+        <item quantity="few">%1$d відгуки</item>
+        <item quantity="many">%1$d відгуків</item>
+        <item quantity="other">%1$d відгуків</item>
+    </plurals>
+    <plurals name="catalog_seats">
+        <item quantity="one">%1$d вільне місце</item>
+        <item quantity="few">%1$d вільні місця</item>
+        <item quantity="many">%1$d вільних місць</item>
+        <item quantity="other">%1$d вільних місць</item>
+    </plurals>
 </resources>
