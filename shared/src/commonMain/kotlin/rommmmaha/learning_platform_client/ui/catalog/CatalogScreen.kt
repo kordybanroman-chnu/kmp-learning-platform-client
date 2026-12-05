@@ -12,10 +12,11 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeContentPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
@@ -67,15 +68,19 @@ import kmp_learning_platform_client.shared.generated.resources.catalog_search
 import kmp_learning_platform_client.shared.generated.resources.catalog_settings
 import kmp_learning_platform_client.shared.generated.resources.catalog_subtitle
 import kmp_learning_platform_client.shared.generated.resources.catalog_title
+import kmp_learning_platform_client.shared.generated.resources.saved_course_remove
+import kmp_learning_platform_client.shared.generated.resources.saved_course_save
 
 @Composable
 fun CatalogScreen(
   onOpenSettings: () -> Unit,
+  modifier: Modifier = Modifier,
   viewModel: CatalogViewModel = koinViewModel(),
 ) {
   val lazyItems = viewModel.courses.collectAsLazyPagingItems()
   val query by viewModel.query.collectAsState()
   val overview by viewModel.overview.collectAsState()
+  val savedIds by viewModel.savedCourseIds.collectAsState()
   var selected by remember { mutableStateOf<Course?>(null) }
   val backState = rememberNavigationEventState(NavigationEventInfo.None)
   NavigationEventHandler(
@@ -91,16 +96,16 @@ fun CatalogScreen(
 
   if (expanded) {
     Row(
-      modifier = Modifier
-        .fillMaxSize()
-        .safeContentPadding(),
+      modifier = modifier.fillMaxSize(),
     ) {
       CourseList(
         lazyItems = lazyItems,
         query = query,
+        savedIds = savedIds,
         onQueryChange = viewModel::search,
         onOpenSettings = onOpenSettings,
         onSelect = selectCourse,
+        onToggleSaved = viewModel::toggleSaved,
         modifier = Modifier
           .weight(0.42f)
           .fillMaxHeight(),
@@ -123,6 +128,8 @@ fun CatalogScreen(
           CourseDetails(
             course = course,
             state = overview,
+            isSaved = course.id in savedIds,
+            onToggleSaved = { viewModel.toggleSaved(course) },
             onRetry = { viewModel.openCourse(course.id) },
           )
         }
@@ -134,22 +141,22 @@ fun CatalogScreen(
       CourseList(
         lazyItems = lazyItems,
         query = query,
+        savedIds = savedIds,
         onQueryChange = viewModel::search,
         onOpenSettings = onOpenSettings,
         onSelect = selectCourse,
-        modifier = Modifier
-          .fillMaxSize()
-          .safeContentPadding(),
+        onToggleSaved = viewModel::toggleSaved,
+        modifier = modifier.fillMaxSize(),
       )
     } else {
       CourseDetails(
         course = course,
         state = overview,
+        isSaved = course.id in savedIds,
+        onToggleSaved = { viewModel.toggleSaved(course) },
         onBack = { selected = null },
         onRetry = { viewModel.openCourse(course.id) },
-        modifier = Modifier
-          .fillMaxSize()
-          .safeContentPadding(),
+        modifier = modifier.fillMaxSize(),
       )
     }
   }
@@ -160,9 +167,11 @@ fun CatalogScreen(
 private fun CourseList(
   lazyItems: LazyPagingItems<Course>,
   query: String,
+  savedIds: Set<Long>,
   onQueryChange: (String) -> Unit,
   onOpenSettings: () -> Unit,
   onSelect: (Course) -> Unit,
+  onToggleSaved: (Course) -> Unit,
   modifier: Modifier = Modifier,
 ) {
   val refreshState = lazyItems.loadState.refresh
@@ -219,7 +228,12 @@ private fun CourseList(
           key = lazyItems.itemKey { course -> course.id },
         ) { index ->
           lazyItems[index]?.let { course ->
-            CourseRow(course = course, onClick = { onSelect(course) })
+            CourseRow(
+              course = course,
+              isSaved = course.id in savedIds,
+              onClick = { onSelect(course) },
+              onToggleSaved = { onToggleSaved(course) },
+            )
           }
         }
         when (val appendState = lazyItems.loadState.append) {
@@ -301,27 +315,49 @@ private fun CatalogHeader(
 @Composable
 private fun CourseRow(
   course: Course,
+  isSaved: Boolean,
   onClick: () -> Unit,
+  onToggleSaved: () -> Unit,
 ) {
   AppCard(
     modifier = Modifier.fillMaxWidth(),
     onClick = onClick,
   ) {
-    Column(modifier = Modifier.padding(16.dp)) {
-      Text(
-        text = course.title,
-        style = MaterialTheme.typography.titleMedium,
-        fontWeight = FontWeight.SemiBold,
-        color = MaterialTheme.colorScheme.onSurface,
-      )
-      Spacer(Modifier.height(4.dp))
-      Text(
-        text = course.instructor,
-        style = MaterialTheme.typography.bodySmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-      )
+    Column(modifier = Modifier.padding(start = 16.dp, top = 8.dp, end = 4.dp, bottom = 16.dp)) {
+      Row(verticalAlignment = Alignment.Top) {
+        Column(modifier = Modifier.weight(1f).padding(top = 8.dp)) {
+          Text(
+            text = course.title,
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.SemiBold,
+            color = MaterialTheme.colorScheme.onSurface,
+          )
+          Spacer(Modifier.height(4.dp))
+          Text(
+            text = course.instructor,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+          )
+        }
+        IconButton(onClick = onToggleSaved) {
+          Icon(
+            imageVector = if (isSaved) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder,
+            contentDescription = stringResource(
+              if (isSaved) Res.string.saved_course_remove else Res.string.saved_course_save,
+            ),
+            tint = if (isSaved) {
+              MaterialTheme.colorScheme.primary
+            } else {
+              MaterialTheme.colorScheme.onSurfaceVariant
+            },
+          )
+        }
+      }
       Spacer(Modifier.height(10.dp))
-      Row(verticalAlignment = Alignment.CenterVertically) {
+      Row(
+        modifier = Modifier.padding(end = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+      ) {
         Text(
           text = priceLabel(course.price),
           style = MaterialTheme.typography.labelLarge,

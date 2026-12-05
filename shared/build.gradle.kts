@@ -6,6 +6,8 @@ plugins {
   alias(libs.plugins.composeMultiplatform)
   alias(libs.plugins.composeCompiler)
   alias(libs.plugins.kotlinSerialization)
+  alias(libs.plugins.ksp)
+  alias(libs.plugins.androidx.room3)
 }
 
 kotlin {
@@ -60,6 +62,21 @@ kotlin {
       implementation(libs.ktor.client.auth)
       implementation(libs.ktor.client.logging)
       implementation(libs.kotlinx.serialization.json)
+      implementation(libs.kotlinx.coroutines.core)
+      api(libs.androidx.room3.runtime)
+      implementation(libs.androidx.sqlite.bundled)
+    }
+    jvmTest.dependencies {
+      implementation(libs.kotlin.test)
     }
   }
+}
+
+dependencies {
+  add("kspAndroid", libs.androidx.room3.compiler)
+  add("kspJvm", libs.androidx.room3.compiler)
+}
+
+room3 {
+  schemaDirectory("$projectDir/schemas")
 }

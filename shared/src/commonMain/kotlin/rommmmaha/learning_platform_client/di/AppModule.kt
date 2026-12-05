@@ -4,7 +4,10 @@ import com.russhwolf.settings.Settings
 import io.ktor.client.HttpClient
 import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.module
+import androidx.room3.RoomDatabase
 import rommmmaha.learning_platform_client.data.auth.TokenStore
+import rommmmaha.learning_platform_client.data.local.LearningPlatformDatabase
+import rommmmaha.learning_platform_client.data.local.getRoomDatabase
 import rommmmaha.learning_platform_client.data.network.AuthApi
 import rommmmaha.learning_platform_client.data.network.CatalogApi
 import rommmmaha.learning_platform_client.data.network.KtorAuthApi
@@ -26,14 +29,27 @@ import rommmmaha.learning_platform_client.domain.onboarding.IsOnboardingComplete
 import rommmmaha.learning_platform_client.domain.onboarding.OnboardingRepository
 import rommmmaha.learning_platform_client.domain.onboarding.RestartOnboardingUseCase
 import rommmmaha.learning_platform_client.domain.onboarding.SettingsOnboardingRepository
+import rommmmaha.learning_platform_client.domain.saved.IsCourseSavedUseCase
+import rommmmaha.learning_platform_client.domain.saved.ObserveSavedCourseUseCase
+import rommmmaha.learning_platform_client.domain.saved.ObserveSavedCoursesUseCase
+import rommmmaha.learning_platform_client.domain.saved.ObserveSavedIdsUseCase
+import rommmmaha.learning_platform_client.domain.saved.RemoveSavedCourseUseCase
+import rommmmaha.learning_platform_client.domain.saved.RoomSavedCoursesRepository
+import rommmmaha.learning_platform_client.domain.saved.SaveCourseUseCase
+import rommmmaha.learning_platform_client.domain.saved.SavedCoursesRepository
 import rommmmaha.learning_platform_client.platform.API_BASE_URL
 import rommmmaha.learning_platform_client.settings.UserSettings
 import rommmmaha.learning_platform_client.ui.auth.AuthViewModel
 import rommmmaha.learning_platform_client.ui.catalog.CatalogViewModel
 import rommmmaha.learning_platform_client.ui.main.MainViewModel
 import rommmmaha.learning_platform_client.ui.onboarding.OnboardingViewModel
+import rommmmaha.learning_platform_client.ui.saved.SavedCoursesViewModel
 
-fun appModule(settings: Settings, tokenStore: TokenStore) = module {
+fun appModule(
+  settings: Settings,
+  tokenStore: TokenStore,
+  databaseBuilder: RoomDatabase.Builder<LearningPlatformDatabase>,
+) = module {
   single { UserSettings(settings) }
   single { tokenStore }
   single<OnboardingRepository> { SettingsOnboardingRepository(get()) }
@@ -42,6 +58,11 @@ fun appModule(settings: Settings, tokenStore: TokenStore) = module {
   single<AuthRepository> { NetworkAuthRepository(get(), get()) }
   single<CatalogApi> { KtorCatalogApi(get(), API_BASE_URL) }
   single<CatalogRepository> { NetworkCatalogRepository(get()) }
+  single { getRoomDatabase(databaseBuilder) }
+  single { get<LearningPlatformDatabase>().savedCourseDao() }
+  single { get<LearningPlatformDatabase>().courseDetailDao() }
+  single { get<LearningPlatformDatabase>().courseModuleDao() }
+  single<SavedCoursesRepository> { RoomSavedCoursesRepository(get(), get(), get(), get()) }
 
   factory { IsOnboardingCompletedUseCase(get()) }
   factory { CompleteOnboardingUseCase(get()) }
@@ -52,9 +73,16 @@ fun appModule(settings: Settings, tokenStore: TokenStore) = module {
   factory { RefreshSessionUseCase(get()) }
   factory { LoadCoursesPageUseCase(get()) }
   factory { LoadCourseOverviewUseCase(get()) }
+  factory { ObserveSavedCoursesUseCase(get()) }
+  factory { ObserveSavedCourseUseCase(get()) }
+  factory { ObserveSavedIdsUseCase(get()) }
+  factory { IsCourseSavedUseCase(get()) }
+  factory { SaveCourseUseCase(get()) }
+  factory { RemoveSavedCourseUseCase(get()) }
 
   viewModel { MainViewModel(get(), get(), get()) }
   viewModel { OnboardingViewModel(get()) }
   viewModel { AuthViewModel(get()) }
-  viewModel { CatalogViewModel(get(), get()) }
+  viewModel { CatalogViewModel(get(), get(), get(), get(), get(), get()) }
+  viewModel { SavedCoursesViewModel(get(), get()) }
 }

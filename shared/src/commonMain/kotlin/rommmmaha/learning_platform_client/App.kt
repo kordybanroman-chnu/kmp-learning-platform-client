@@ -24,6 +24,7 @@ import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
+import androidx.room3.RoomDatabase
 import com.russhwolf.settings.Settings
 import eu.anifantakis.lib.ksafe.KSafe
 import kotlinx.coroutines.launch
@@ -32,6 +33,7 @@ import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.dsl.koinConfiguration
 import rommmmaha.learning_platform_client.data.auth.KSafeTokenStore
+import rommmmaha.learning_platform_client.data.local.LearningPlatformDatabase
 import rommmmaha.learning_platform_client.di.appModule
 import rommmmaha.learning_platform_client.domain.auth.IsAuthorizedUseCase
 import rommmmaha.learning_platform_client.domain.auth.SignOutUseCase
@@ -40,8 +42,8 @@ import rommmmaha.learning_platform_client.platform.LocalAppLocale
 import rommmmaha.learning_platform_client.settings.UserSettings
 import rommmmaha.learning_platform_client.theme.LearningPlatformTheme
 import rommmmaha.learning_platform_client.ui.auth.AuthScreen
-import rommmmaha.learning_platform_client.ui.catalog.CatalogScreen
 import rommmmaha.learning_platform_client.ui.home.HomeScreen
+import rommmmaha.learning_platform_client.ui.home.HomeTabsScreen
 import rommmmaha.learning_platform_client.ui.main.MainViewModel
 import rommmmaha.learning_platform_client.ui.main.StartDestination
 import rommmmaha.learning_platform_client.ui.onboarding.OnboardingScreen
@@ -58,9 +60,15 @@ private fun StartDestination.toKey(): NavKey = when (this) {
 }
 
 @Composable
-fun App(settings: Settings, ksafe: KSafe) {
-  val koinConfig = remember(settings, ksafe) {
-    koinConfiguration { modules(appModule(settings, KSafeTokenStore(ksafe))) }
+fun App(
+  settings: Settings,
+  ksafe: KSafe,
+  databaseBuilder: RoomDatabase.Builder<LearningPlatformDatabase>,
+) {
+  val koinConfig = remember(settings, ksafe, databaseBuilder) {
+    koinConfiguration {
+      modules(appModule(settings, KSafeTokenStore(ksafe), databaseBuilder))
+    }
   }
   KoinApplication(configuration = koinConfig) {
     AppContent()
@@ -126,7 +134,7 @@ private fun AppContent() {
                 )
               }
               entry<HomeKey> {
-                CatalogScreen(
+                HomeTabsScreen(
                   onOpenSettings = { backStack.add(SettingsKey) },
                 )
               }

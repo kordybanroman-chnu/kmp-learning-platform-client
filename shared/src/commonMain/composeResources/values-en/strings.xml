@@ -78,6 +78,14 @@
     <string name="catalog_reviews">Reviews</string>
     <string name="catalog_reviews_empty">No reviews yet.</string>
     <string name="catalog_test">test</string>
+    <string name="tabs_catalog">Catalog</string>
+    <string name="tabs_saved">Saved</string>
+    <string name="saved_title">Saved courses</string>
+    <string name="saved_subtitle">Result of a SQL query against the local database</string>
+    <string name="saved_empty">No saved courses</string>
+    <string name="saved_empty_hint">Tap the heart on a course in the catalog.</string>
+    <string name="saved_course_save">Save course to the database</string>
+    <string name="saved_course_remove">Remove course from the database</string>
     <plurals name="catalog_lessons">
         <item quantity="one">%1$d lesson</item>
         <item quantity="other">%1$d lessons</item>

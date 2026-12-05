@@ -11,15 +11,23 @@ import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import rommmmaha.learning_platform_client.domain.catalog.Course
 import rommmmaha.learning_platform_client.domain.catalog.CourseOverview
 import rommmmaha.learning_platform_client.domain.catalog.LoadCourseOverviewUseCase
 import rommmmaha.learning_platform_client.domain.catalog.LoadCoursesPageUseCase
+import rommmmaha.learning_platform_client.domain.saved.IsCourseSavedUseCase
+import rommmmaha.learning_platform_client.domain.saved.ObserveSavedIdsUseCase
+import rommmmaha.learning_platform_client.domain.saved.RemoveSavedCourseUseCase
+import rommmmaha.learning_platform_client.domain.saved.SaveCourseUseCase
 
 sealed interface CourseOverviewState {
   data object Loading : CourseOverviewState
@@ -31,6 +39,10 @@ sealed interface CourseOverviewState {
 class CatalogViewModel(
   loadCoursesPage: LoadCoursesPageUseCase,
   private val loadCourseOverview: LoadCourseOverviewUseCase,
+  observeSavedIds: ObserveSavedIdsUseCase,
+  private val isCourseSaved: IsCourseSavedUseCase,
+  private val saveCourse: SaveCourseUseCase,
+  private val removeSavedCourse: RemoveSavedCourseUseCase,
 ) : ViewModel() {
   private val _query = MutableStateFlow("")
   val query: StateFlow<String> = _query.asStateFlow()
@@ -51,9 +63,14 @@ class CatalogViewModel(
     }
     .cachedIn(viewModelScope)
 
+  val savedCourseIds: StateFlow<Set<Long>> = observeSavedIds()
+    .stateIn(viewModelScope, SharingStarted.Eagerly, emptySet())
+
   private val _overview = MutableStateFlow<CourseOverviewState>(CourseOverviewState.Loading)
   val overview: StateFlow<CourseOverviewState> = _overview.asStateFlow()
   private var overviewJob: Job? = null
+  private var overviewCourseId: Long? = null
+  private val toggleMutex = Mutex()
 
   fun search(text: String) {
     _query.value = text
@@ -61,12 +78,26 @@ class CatalogViewModel(
 
   fun openCourse(courseId: Long) {
     overviewJob?.cancel()
+    overviewCourseId = courseId
     _overview.value = CourseOverviewState.Loading
     overviewJob = viewModelScope.launch {
       _overview.value = loadCourseOverview(courseId).fold(
         onSuccess = { CourseOverviewState.Loaded(it) },
         onFailure = { CourseOverviewState.Error },
       )
+    }
+  }
+
+  fun toggleSaved(course: Course) {
+    viewModelScope.launch {
+      toggleMutex.withLock {
+        if (isCourseSaved(course.id)) {
+          removeSavedCourse(course.id)
+        } else {
+          val loaded = _overview.value as? CourseOverviewState.Loaded
+          saveCourse(course, loaded?.overview?.takeIf { overviewCourseId == course.id })
+        }
+      }
     }
   }
 

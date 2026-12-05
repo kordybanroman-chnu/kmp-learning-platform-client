@@ -14,9 +14,12 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -53,11 +56,15 @@ import kmp_learning_platform_client.shared.generated.resources.catalog_reviews_c
 import kmp_learning_platform_client.shared.generated.resources.catalog_reviews_empty
 import kmp_learning_platform_client.shared.generated.resources.catalog_seats
 import kmp_learning_platform_client.shared.generated.resources.catalog_test
+import kmp_learning_platform_client.shared.generated.resources.saved_course_remove
+import kmp_learning_platform_client.shared.generated.resources.saved_course_save
 
 @Composable
 internal fun CourseDetails(
   course: Course,
   state: CourseOverviewState,
+  isSaved: Boolean,
+  onToggleSaved: () -> Unit,
   modifier: Modifier = Modifier,
   onBack: (() -> Unit)? = null,
   onRetry: () -> Unit,
@@ -76,6 +83,8 @@ internal fun CourseDetails(
     CourseHero(
       course = course,
       overview = (state as? CourseOverviewState.Loaded)?.overview,
+      isSaved = isSaved,
+      onToggleSaved = onToggleSaved,
     )
     Spacer(Modifier.height(12.dp))
     EnrollCard(course = course)
@@ -103,13 +112,15 @@ internal fun CourseDetails(
 private fun CourseHero(
   course: Course,
   overview: CourseOverview?,
+  isSaved: Boolean,
+  onToggleSaved: () -> Unit,
 ) {
   AppCard(modifier = Modifier.fillMaxWidth()) {
-    Column(modifier = Modifier.padding(16.dp)) {
-      Row {
+    Column(modifier = Modifier.padding(start = 16.dp, top = 8.dp, end = 4.dp, bottom = 16.dp)) {
+      Row(verticalAlignment = Alignment.CenterVertically) {
         CourseTile(course.title)
         Spacer(Modifier.width(12.dp))
-        Column(modifier = Modifier.weight(1f)) {
+        Column(modifier = Modifier.weight(1f).padding(vertical = 8.dp)) {
           Text(
             text = course.title,
             style = MaterialTheme.typography.titleLarge,
@@ -135,44 +146,59 @@ private fun CourseHero(
             )
           }
         }
+        IconButton(onClick = onToggleSaved) {
+          Icon(
+            imageVector = if (isSaved) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder,
+            contentDescription = stringResource(
+              if (isSaved) Res.string.saved_course_remove else Res.string.saved_course_save,
+            ),
+            tint = if (isSaved) {
+              MaterialTheme.colorScheme.primary
+            } else {
+              MaterialTheme.colorScheme.onSurfaceVariant
+            },
+          )
+        }
       }
-      val syllabus = overview?.syllabus
-      if (!syllabus.isNullOrBlank()) {
+      Column(modifier = Modifier.padding(end = 12.dp)) {
+        val syllabus = overview?.syllabus
+        if (!syllabus.isNullOrBlank()) {
+          Spacer(Modifier.height(12.dp))
+          Text(
+            text = syllabus,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurface,
+          )
+        }
         Spacer(Modifier.height(12.dp))
         Text(
-          text = syllabus,
-          style = MaterialTheme.typography.bodyMedium,
-          color = MaterialTheme.colorScheme.onSurface,
+          text = course.instructor,
+          style = MaterialTheme.typography.bodySmall,
+          color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Text(
+          text = if (course.seats > 0) {
+            stringResource(Res.string.catalog_enrollment_open)
+          } else {
+            stringResource(Res.string.catalog_no_seats)
+          },
+          style = MaterialTheme.typography.labelLarge,
+          color = if (course.seats > 0) {
+            MaterialTheme.colorScheme.primary
+          } else {
+            MaterialTheme.colorScheme.error
+          },
+        )
+        Spacer(Modifier.height(6.dp))
+        Text(
+          text = buildList {
+            overview?.durationHours?.let { add(stringResource(Res.string.catalog_hours, it)) }
+            add(seatsLabel(course.seats))
+          }.joinToString(" · "),
+          style = MaterialTheme.typography.labelMedium,
+          color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
       }
-      Spacer(Modifier.height(12.dp))
-      Text(
-        text = course.instructor,
-        style = MaterialTheme.typography.bodySmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-      )
-      Text(
-        text = if (course.seats > 0) {
-          stringResource(Res.string.catalog_enrollment_open)
-        } else {
-          stringResource(Res.string.catalog_no_seats)
-        },
-        style = MaterialTheme.typography.labelLarge,
-        color = if (course.seats > 0) {
-          MaterialTheme.colorScheme.primary
-        } else {
-          MaterialTheme.colorScheme.error
-        },
-      )
-      Spacer(Modifier.height(6.dp))
-      Text(
-        text = buildList {
-          overview?.durationHours?.let { add(stringResource(Res.string.catalog_hours, it)) }
-          add(seatsLabel(course.seats))
-        }.joinToString(" · "),
-        style = MaterialTheme.typography.labelMedium,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-      )
     }
   }
 }

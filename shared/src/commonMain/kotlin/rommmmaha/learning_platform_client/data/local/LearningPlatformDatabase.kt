@@ -1,0 +1,47 @@
+package rommmmaha.learning_platform_client.data.local
+
+import androidx.room3.ConstructedBy
+import androidx.room3.Database
+import androidx.room3.RoomDatabase
+import androidx.room3.RoomDatabaseConstructor
+import androidx.sqlite.driver.bundled.BundledSQLiteDriver
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.IO
+import rommmmaha.learning_platform_client.data.local.dao.CourseDetailDao
+import rommmmaha.learning_platform_client.data.local.dao.CourseModuleDao
+import rommmmaha.learning_platform_client.data.local.dao.SavedCourseDao
+import rommmmaha.learning_platform_client.data.local.entity.CourseDetailEntity
+import rommmmaha.learning_platform_client.data.local.entity.CourseModuleEntity
+import rommmmaha.learning_platform_client.data.local.entity.SavedCourseEntity
+
+const val DATABASE_FILE_NAME = "learning_platform.db"
+
+@Database(
+  entities = [
+    SavedCourseEntity::class,
+    CourseDetailEntity::class,
+    CourseModuleEntity::class,
+  ],
+  version = 1,
+  exportSchema = true,
+)
+@ConstructedBy(LearningPlatformDatabaseConstructor::class)
+abstract class LearningPlatformDatabase : RoomDatabase() {
+  abstract fun savedCourseDao(): SavedCourseDao
+  abstract fun courseDetailDao(): CourseDetailDao
+  abstract fun courseModuleDao(): CourseModuleDao
+}
+
+@Suppress("KotlinNoActualForExpect")
+expect object LearningPlatformDatabaseConstructor :
+  RoomDatabaseConstructor<LearningPlatformDatabase> {
+  override fun initialize(): LearningPlatformDatabase
+}
+
+fun getRoomDatabase(
+  builder: RoomDatabase.Builder<LearningPlatformDatabase>,
+): LearningPlatformDatabase =
+  builder
+    .setDriver(BundledSQLiteDriver())
+    .setQueryCoroutineContext(Dispatchers.IO)
+    .build()

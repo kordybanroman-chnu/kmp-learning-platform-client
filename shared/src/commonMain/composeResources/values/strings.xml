@@ -78,6 +78,14 @@
     <string name="catalog_reviews">Відгуки</string>
     <string name="catalog_reviews_empty">Відгуків ще немає.</string>
     <string name="catalog_test">тест</string>
+    <string name="tabs_catalog">Каталог</string>
+    <string name="tabs_saved">Збережені</string>
+    <string name="saved_title">Збережені курси</string>
+    <string name="saved_subtitle">Результат SQL-запиту до локальної бази</string>
+    <string name="saved_empty">Немає збережених курсів</string>
+    <string name="saved_empty_hint">Позначте курс у каталозі сердечком.</string>
+    <string name="saved_course_save">Зберегти курс у базу</string>
+    <string name="saved_course_remove">Прибрати курс з бази</string>
     <plurals name="catalog_lessons">
         <item quantity="one">%1$d урок</item>
         <item quantity="few">%1$d уроки</item>

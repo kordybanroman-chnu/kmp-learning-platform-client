@@ -1,10 +1,10 @@
 # Learning Platform - клієнт для Android і Desktop (Kotlin Multiplatform)
 
-Клієнт навчальної платформи: студент переглядає каталог курсів, записується на курс і слідкує за статусом запису. Дані надає серверний репозиторій `dotnet-learning-platform`; власної бази даних клієнт не має.
+Клієнт навчальної платформи: студент переглядає каталог курсів, записується на курс і слідкує за статусом запису. Дані курсів надає серверний репозиторій `dotnet-learning-platform`; обрані курси зберігаються в локальній базі Room на пристрої.
 
 UI і логіка написані один раз на Kotlin Multiplatform (Compose Multiplatform) і працюють на Android і Desktop. Різні лише точки входу і кілька платформних функцій.
 
-На цьому етапі виконана лабораторна 8: після входу відкривається каталог курсів зі списком на Paging 3. Compact показує список і деталі курсу окремими станами, expanded тримає обидві панелі поруч.
+На цьому етапі виконана лабораторна 9: каталог з лабораторної 8 доповнений локальною базою Room 3. Нижня навігація має дві сторінки: каталог з мережі та збережені курси з SQL-запиту.
 
 ## Структура
 
@@ -20,12 +20,12 @@ UI і логіка написані один раз на Kotlin Multiplatform (C
 │       ├── commonMain/
 │       │   ├── composeResources/  рядки uk/en і шрифти Inter
 │       │   └── kotlin/.../
-│       │       ├── data/          Ktor-мережа, DTO, сховище токенів
+│       │       ├── data/          Ktor-мережа, DTO, Room, сховище токенів
 │       │       ├── di/            Koin-модуль
-│       │       ├── domain/        репозиторії та use cases
+│       │       ├── domain/        репозиторії, use cases, збережені курси
 │       │       ├── settings/      multiplatform-settings
 │       │       ├── theme/         кольори, типографіка, MaterialTheme
-│       │       └── ui/            каталог, онбординг, вхід, adaptive, налаштування
+│       │       └── ui/            каталог, збережені, онбординг, вхід, adaptive, налаштування
 │       ├── androidMain/  actual-реалізації для Android
 │       └── jvmMain/      actual-реалізації для Desktop
 └── gradle/        версії залежностей
@@ -47,6 +47,10 @@ UI і логіка написані один раз на Kotlin Multiplatform (C
 - Список курсу: `collectAsLazyPagingItems()`, `LazyColumn` з `itemKey { it.id }`, повідомлення з кнопкою «Повторити» на помилку. Шапка з пошуком закріплена над списком, кнопка з іконкою викликає `refresh()`; на Android те саме робить свайп вниз (`PullToRefreshBox`, на Desktop вимкнений, бо колесо миші спрацьовувало як свайп). Індикатор показує оновлення і довантаження сторінок.
 - Список-деталі: compact показує список, вибір курсу замінює його деталями з кнопкою «Назад»; expanded ділить екран на панель списку і панель деталей.
 - Огляд курсу: опис і тривалість з `/api/courses/{id}`, програма з `/api/courses/{id}/program`, рейтинг і відгуки з `/api/reviews`. Картка ціни має кнопку «Записатися», яка поки не робить запиту.
+- Локальна база: Room 3 у `commonMain`, три таблиці `saved_courses`, `course_details`, `course_modules`, DAO на `Flow` і `suspend`. Схема експортується в `shared/schemas` для наступної міграції.
+- Зв'язки: `SavedCourseWithDetail` (1:1) і `SavedCourseWithModules` (1:N) читаються через `@Transaction`-запити. `CourseDetailEntity` і `CourseModuleEntity` мають зовнішній ключ на `saved_courses` з `ON DELETE CASCADE`.
+- Збереження курсу: сердечко в рядку каталогу і на екрані огляду викликає `toggleSaved`; повторний натиск видаляє рядок. Заповнене сердечко береться з `savedCourseIds`, який читає таблицю через `Flow`. Перед зміною `toggleSaved` перевіряє `isSaved` у базі, тому натиск одразу після старту не перезаписує вже збережений курс.
+- Нижня навігація: `HomeTabsScreen` перемикає каталог з мережі та сторінку збережених курсів, яка показує результат `observeCourseWithDetailAndModules()`.
 - Екран налаштувань відкривається з каталогу: тема, мова, повторний онбординг, вихід. Вихід очищає токени через `SignOutUseCase` і веде на екран входу. Стан зберігається через multiplatform-settings.
 - Адаптивна розмітка: `ui/adaptive/WindowWidthClass.kt` переводить `WindowSizeClass` у Compact або Expanded; Expanded вмикається від 600 dp. Compact тримає колонку до 600 dp, Expanded показує дві панелі для онбордингу, входу й каталогу. Клас вікна перераховується при зміні розміру вікна.
 - Новий стиль: зелена палітра, картки з радіусом 16, типографіка Inter, сегментовані перемикачі, онбординг з ілюстраціями. Світла, темна і системна тема; системну ознаку «темно» дає `isSystemInDarkTheme()`.
@@ -70,6 +74,8 @@ Debug-APK важить близько 18 MB: R8 не вмикається, то�
 
 Desktop-запуск використовує JetBrains Runtime 21 через toolchain у `desktopApp/build.gradle.kts`. На XWayland OpenJDK 21 не передає зміну розміру вікна в AWT, тому контент обрізався або лишав чорні смуги. JBR обробляє resize коректно.
 
+База Desktop лежить у `~/.local/share/LearningPlatformClient/learning_platform.db` (`%APPDATA%` на Windows, `~/Library/Application Support` на macOS). Android зберігає файл у внутрішньому сховищі застосунку. Щоб почати з порожньої бази, видаліть файл або дані застосунку.
+
 Тестові дані мока: `student1@example.com`, пароль `learning2026`.
 
 Desktop-пакет збирається у `.deb`, `.msi` або `.dmg` через `nativeDistributions`; головний клас `rommmmaha.learning_platform_client.MainKt`.
@@ -77,6 +83,8 @@ Desktop-пакет збирається у `.deb`, `.msi` або `.dmg` чере
 ## Межі
 
 Каталог показує першу сторінку курсу і деталі з полів списку. Пошук, фільтри, запис, оплата, навчання, тести й сертифікати описані в `docs/design/SPEC.md` і в `docs/design/index.html`, але не реалізовані. Запит каталогу йде через авторизований `HttpClient` з Bearer-токеном.
+
+Збережений курс містить поля списку. Опис і модулі потрапляють у `course_details` і `course_modules`, якщо курс зберегти з відкритого огляду, де ці дані вже завантажені. Відгуки в базу не зберігаються. Колонка `saved_at` зайва щодо JSON, а `categories` і `test_id` навмисно пропущені: це дасть матеріал для міграції в лабораторній 10.
 
 ## Відповідність лабораторній 6
 
@@ -119,4 +127,24 @@ Desktop-пакет збирається у `.deb`, `.msi` або `.dmg` чере
 | Стани refresh і append | індикатори в `CatalogScreen.kt`, `retry()` і `refresh()` |
 | Список-деталі | `CourseList` і `CourseDetails`, дві панелі на expanded |
 | Огляд курсу | `LoadCourseOverviewUseCase`, `CourseDetails.kt`: опис, програма модулів, відгуки |
-| Відкриття після входу | `App.kt`: `HomeKey` показує `CatalogScreen`, `SettingsKey` показує налаштування |
+| Відкриття після входу | `App.kt`: `HomeKey` показує `HomeTabsScreen`, `SettingsKey` показує налаштування |
+
+## Відповідність лабораторній 9
+
+| Вимога | Де в коді |
+| --- | --- |
+| room3-runtime 3.0.3, sqlite-bundled 2.7.1, coroutines-core, KSP і плагін room3 | `gradle/libs.versions.toml`, `shared/build.gradle.kts` |
+| room3-compiler для кожного target | `shared/build.gradle.kts`: `kspAndroid`, `kspJvm` |
+| Схема в `schemas` | `shared/build.gradle.kts`: `room3 { schemaDirectory(...) }`, `shared/schemas/` |
+| Три сутності | `data/local/entity/SavedCourseEntity.kt`, `CourseDetailEntity.kt`, `CourseModuleEntity.kt` |
+| DAO: insert, delete, observeAll; insert, update, deleteById, observeAll | `SavedCourseDao.kt` (insert, delete, observeAll), `CourseDetailDao.kt` і `CourseModuleDao.kt` (insert, update, deleteById, observeAll) |
+| Клас бази, `@ConstructedBy`, `getRoomDatabase` | `data/local/LearningPlatformDatabase.kt` |
+| Будівники для Android і Desktop, один екземпляр | `DatabaseBuilder.android.kt`, `DatabaseBuilder.jvm.kt`, `di/AppModule.kt` |
+| Зв'язок 1:1 і запит `@Transaction` | `SavedCourseWithDetail`, `observeCourseWithDetail(courseId)` |
+| Зв'язок 1:N і запит `@Transaction` | `SavedCourseWithModules`, `observeCourseWithModulesList()` |
+| Репозиторій і use cases | `domain/saved/SavedCourses.kt` |
+| Нижня навігація з двох сторінок | `ui/home/HomeTabsScreen.kt` |
+| Збереження з мережевого списку і повторний натиск | `CatalogViewModel.toggleSaved`, `CatalogScreen.kt`, `CourseDetails.kt` |
+| Правильний стан кнопки | `savedCourseIds: StateFlow<Set<Long>>` з таблиці `saved_courses`; `IsCourseSavedUseCase` перевіряє запис перед зміною |
+| Сторінка SQL-запиту | `ui/saved/SavedCoursesScreen.kt`, `observeCourseWithDetailAndModules()` |
+| Перевірка збереження, зв'язків і видалення | `shared/src/jvmTest/.../SavedCoursesRepositoryTest.kt` |
