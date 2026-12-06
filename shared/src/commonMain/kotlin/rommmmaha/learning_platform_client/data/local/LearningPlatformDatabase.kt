@@ -1,5 +1,6 @@
 package rommmmaha.learning_platform_client.data.local
 
+import androidx.room3.AutoMigration
 import androidx.room3.ConstructedBy
 import androidx.room3.Database
 import androidx.room3.RoomDatabase
@@ -22,8 +23,11 @@ const val DATABASE_FILE_NAME = "learning_platform.db"
     CourseDetailEntity::class,
     CourseModuleEntity::class,
   ],
-  version = 1,
+  version = 2,
   exportSchema = true,
+  autoMigrations = [
+    AutoMigration(from = 1, to = 2),
+  ],
 )
 @ConstructedBy(LearningPlatformDatabaseConstructor::class)
 abstract class LearningPlatformDatabase : RoomDatabase() {

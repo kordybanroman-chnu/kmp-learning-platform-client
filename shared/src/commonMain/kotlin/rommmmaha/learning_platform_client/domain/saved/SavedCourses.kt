@@ -76,6 +76,7 @@ class RoomSavedCoursesRepository(
         SavedCourseEntity(
           courseId = course.id,
           title = course.title,
+          categories = course.categories.joinToString(","),
           instructorName = course.instructor,
           price = course.price,
           seatsAvailable = course.seats,
@@ -171,7 +172,7 @@ private fun SavedCourseEntity.toCourse(): Course = Course(
   id = courseId,
   title = title,
   instructor = instructorName,
-  categories = emptyList(),
+  categories = categories.split(",").filter { it.isNotBlank() },
   price = price,
   seats = seatsAvailable,
   rating = ratingAvg,

@@ -10,6 +10,8 @@ data class SavedCourseEntity(
   @ColumnInfo(name = "course_id")
   val courseId: Long,
   val title: String,
+  @ColumnInfo(defaultValue = "''")
+  val categories: String = "",
   @ColumnInfo(name = "instructor_name")
   val instructorName: String,
   val price: Double,
