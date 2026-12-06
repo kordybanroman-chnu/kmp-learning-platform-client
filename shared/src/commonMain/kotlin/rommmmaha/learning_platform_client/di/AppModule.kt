@@ -61,8 +61,9 @@ fun appModule(
   single { getRoomDatabase(databaseBuilder) }
   single { get<LearningPlatformDatabase>().savedCourseDao() }
   single { get<LearningPlatformDatabase>().courseDetailDao() }
+  single { get<LearningPlatformDatabase>().courseSyllabusDao() }
   single { get<LearningPlatformDatabase>().courseModuleDao() }
-  single<SavedCoursesRepository> { RoomSavedCoursesRepository(get(), get(), get(), get()) }
+  single<SavedCoursesRepository> { RoomSavedCoursesRepository(get(), get(), get(), get(), get()) }
 
   factory { IsOnboardingCompletedUseCase(get()) }
   factory { CompleteOnboardingUseCase(get()) }

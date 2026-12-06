@@ -38,6 +38,7 @@ import rommmmaha.learning_platform_client.ui.catalog.seatsLabel
 import rommmmaha.learning_platform_client.ui.components.AppCard
 
 import kmp_learning_platform_client.shared.generated.resources.Res
+import kmp_learning_platform_client.shared.generated.resources.catalog_hours
 import kmp_learning_platform_client.shared.generated.resources.catalog_lessons
 import kmp_learning_platform_client.shared.generated.resources.catalog_minutes
 import kmp_learning_platform_client.shared.generated.resources.catalog_program
@@ -118,6 +119,14 @@ private fun SavedCourseRow(
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
           )
+          if (savedCourse.durationHours != null && savedCourse.durationHours > 0) {
+            Spacer(Modifier.height(2.dp))
+            Text(
+              text = durationLabel(savedCourse.durationHours),
+              style = MaterialTheme.typography.labelMedium,
+              color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+          }
           Spacer(Modifier.height(4.dp))
           Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(
@@ -210,6 +219,9 @@ private fun SavedCourseRow(
     }
   }
 }
+
+@Composable
+private fun durationLabel(hours: Int): String = stringResource(Res.string.catalog_hours, hours)
 
 @Composable
 private fun moduleMeta(module: CourseModule): String = buildList {

@@ -4,7 +4,7 @@
 
 UI і логіка написані один раз на Kotlin Multiplatform (Compose Multiplatform) і працюють на Android і Desktop. Різні лише точки входу і кілька платформних функцій.
 
-На цьому етапі виконана лабораторна 9: каталог з лабораторної 8 доповнений локальною базою Room 3. Нижня навігація має дві сторінки: каталог з мережі та збережені курси з SQL-запиту.
+На цьому етапі виконана лабораторна 10: база Room пройшла три міграції до версії 4. Каталог з мережі та збережені курси працюють на одному екрані з нижньою навігацією, старі файли бази відкриваються без втрати даних.
 
 ## Структура
 
@@ -47,8 +47,9 @@ UI і логіка написані один раз на Kotlin Multiplatform (C
 - Список курсу: `collectAsLazyPagingItems()`, `LazyColumn` з `itemKey { it.id }`, повідомлення з кнопкою «Повторити» на помилку. Шапка з пошуком закріплена над списком, кнопка з іконкою викликає `refresh()`; на Android те саме робить свайп вниз (`PullToRefreshBox`, на Desktop вимкнений, бо колесо миші спрацьовувало як свайп). Індикатор показує оновлення і довантаження сторінок.
 - Список-деталі: compact показує список, вибір курсу замінює його деталями з кнопкою «Назад»; expanded ділить екран на панель списку і панель деталей.
 - Огляд курсу: опис і тривалість з `/api/courses/{id}`, програма з `/api/courses/{id}/program`, рейтинг і відгуки з `/api/reviews`. Картка ціни має кнопку «Записатися», яка поки не робить запиту.
-- Локальна база: Room 3 у `commonMain`, три таблиці `saved_courses`, `course_details`, `course_modules`, DAO на `Flow` і `suspend`. Схема експортується в `shared/schemas` для наступної міграції.
-- Зв'язки: `SavedCourseWithDetail` (1:1) і `SavedCourseWithModules` (1:N) читаються через `@Transaction`-запити. `CourseDetailEntity` і `CourseModuleEntity` мають зовнішній ключ на `saved_courses` з `ON DELETE CASCADE`.
+- Локальна база: Room 3 у `commonMain`, чотири таблиці `saved_courses`, `course_details`, `course_syllabi`, `course_modules`, DAO на `Flow` і `suspend`. Поточна версія схеми 4, файли 1.json–4.json лежать у `shared/schemas`.
+- Міграції: 1→2 додає `categories` з `DEFAULT ''`; 2→3 перейменовує `instructor_name` у `instructor` через `@RenameColumn`; 3→4 переносить `course_details.syllabus` в окрему таблицю `course_syllabi` вручну в `MIGRATION_3_4`. `AutoMigration` описані в `LearningPlatformDatabase`, ручна міграція реєструється в `getRoomDatabase`.
+- Зв'язки: `SavedCourseWithDetail` (1:1 з `course_details` і `course_syllabi`) і `SavedCourseWithModules` (1:N) читаються через `@Transaction`-запити. `CourseDetailEntity`, `CourseSyllabusEntity` і `CourseModuleEntity` мають зовнішній ключ на `saved_courses` з `ON DELETE CASCADE`.
 - Збереження курсу: сердечко в рядку каталогу і на екрані огляду викликає `toggleSaved`; повторний натиск видаляє рядок. Заповнене сердечко береться з `savedCourseIds`, який читає таблицю через `Flow`. Перед зміною `toggleSaved` перевіряє `isSaved` у базі, тому натиск одразу після старту не перезаписує вже збережений курс.
 - Нижня навігація: `HomeTabsScreen` перемикає каталог з мережі та сторінку збережених курсів, яка показує результат `observeCourseWithDetailAndModules()`.
 - Екран налаштувань відкривається з каталогу: тема, мова, повторний онбординг, вихід. Вихід очищає токени через `SignOutUseCase` і веде на екран входу. Стан зберігається через multiplatform-settings.
@@ -70,11 +71,11 @@ UI і логіка написані один раз на Kotlin Multiplatform (C
 ./gradlew :desktopApp:run
 ```
 
-Debug-APK важить близько 18 MB: R8 не вмикається, тому 15 dex-файлів містять весь Compose, Ktor, Koin і DataStore. Release проходить R8 і `shrinkResources`, тому важить близько 2,8 MB. Release підписаний debug-ключем, щоб APK ставився поверх debug-збірки; для публікації в Play потрібен власний ключ.
+Debug-APK важить близько 23 MB: R8 не вмикається, тому dex-файли містять весь Compose, Ktor, Koin і DataStore. Release проходить R8 і `shrinkResources`, тому важить близько 7,6 MB. Обидві збірки включають нативні бібліотеки bundled SQLite. Release підписаний debug-ключем, щоб APK ставився поверх debug-збірки; для публікації в Play потрібен власний ключ.
 
 Desktop-запуск використовує JetBrains Runtime 21 через toolchain у `desktopApp/build.gradle.kts`. На XWayland OpenJDK 21 не передає зміну розміру вікна в AWT, тому контент обрізався або лишав чорні смуги. JBR обробляє resize коректно.
 
-База Desktop лежить у `~/.local/share/LearningPlatformClient/learning_platform.db` (`%APPDATA%` на Windows, `~/Library/Application Support` на macOS). Android зберігає файл у внутрішньому сховищі застосунку. Щоб почати з порожньої бази, видаліть файл або дані застосунку.
+База Desktop лежить у `~/.local/share/LearningPlatformClient/learning_platform.db` (`%APPDATA%` на Windows, `~/Library/Application Support` на macOS). Android зберігає файл у внутрішньому сховищі застосунку. Файл версії 1–3 відкривається на версії 4 через зареєстровані міграції. Щоб почати з порожньої бази, видаліть файл або дані застосунку.
 
 Тестові дані мока: `student1@example.com`, пароль `learning2026`.
 
@@ -84,7 +85,7 @@ Desktop-пакет збирається у `.deb`, `.msi` або `.dmg` чере
 
 Каталог показує першу сторінку курсу і деталі з полів списку. Пошук, фільтри, запис, оплата, навчання, тести й сертифікати описані в `docs/design/SPEC.md` і в `docs/design/index.html`, але не реалізовані. Запит каталогу йде через авторизований `HttpClient` з Bearer-токеном.
 
-Збережений курс містить поля списку. Опис і модулі потрапляють у `course_details` і `course_modules`, якщо курс зберегти з відкритого огляду, де ці дані вже завантажені. Відгуки в базу не зберігаються. Колонка `saved_at` зайва щодо JSON, а `categories` і `test_id` навмисно пропущені: це дасть матеріал для міграції в лабораторній 10.
+Збережений курс містить поля списку. Опис лежить у `course_syllabi`, тривалість і кількість уроків у `course_details`, модулі в `course_modules`. Ці рядки з'являються після збереження курсу з відкритого огляду, де дані вже завантажені. Відгуки в базу не зберігаються. `categories` лежать одним рядком через кому, `test_id` не зберігається, `saved_at` залишається зайвою щодо JSON колонкою. Історія змін схеми є в `shared/schemas`.
 
 ## Відповідність лабораторній 6
 
@@ -148,3 +149,17 @@ Desktop-пакет збирається у `.deb`, `.msi` або `.dmg` чере
 | Правильний стан кнопки | `savedCourseIds: StateFlow<Set<Long>>` з таблиці `saved_courses`; `IsCourseSavedUseCase` перевіряє запис перед зміною |
 | Сторінка SQL-запиту | `ui/saved/SavedCoursesScreen.kt`, `observeCourseWithDetailAndModules()` |
 | Перевірка збереження, зв'язків і видалення | `shared/src/jvmTest/.../SavedCoursesRepositoryTest.kt` |
+
+## Відповідність лабораторній 10
+
+| Вимога | Де в коді |
+| --- | --- |
+| 1 → 2: обов'язковий стовпець зі значенням за замовчуванням | `SavedCourseEntity.categories` з `@ColumnInfo(defaultValue = "''")`, `LearningPlatformDatabase` version = 2, `AutoMigration(from = 1, to = 2)` |
+| 2 → 3: перейменування через `AutoMigrationSpec` | `Migrations.kt`: `Migration2To3` з `@RenameColumn(instructor_name → instructor)`, `AutoMigration(from = 2, to = 3, spec = ...)` |
+| 3 → 4: ручна міграція з перенесенням даних | `Migrations.kt`: `MIGRATION_3_4` створює `course_syllabi`, переносить туди `syllabus`, перебудовує `course_details` без цієї колонки, потім `DROP` і `RENAME` |
+| Реєстрація ручної міграції | `LearningPlatformDatabase.kt`: `.addMigrations(MIGRATION_3_4)` |
+| Схеми 1.json–4.json у Git | `shared/schemas/rommmmaha.learning_platform_client.data.local.LearningPlatformDatabase/` |
+| Дані версії 1 видно у версії 4 | `MigrationTest.migrateAll_from1To4`, `MigrationTest.appConfiguration_opensVersion1Database` |
+| Збереження id і зв'язків після 3 → 4 | `MigrationTest.migrate3To4_movesSyllabusAndKeepsRelations` перевіряє `course_id`, join із `saved_courses`, `course_syllabi` і модулі |
+| Тести кожної міграції | `shared/src/jvmTest/.../MigrationTest.kt`, 5 тестів |
+| Перенесений опис у збережених курсах | `CourseSyllabusEntity`, `SavedCourseWithDetail.syllabus`, `SavedCourse.syllabus` |

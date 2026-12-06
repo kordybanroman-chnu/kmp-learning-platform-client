@@ -92,6 +92,7 @@ class SavedCoursesRepositoryTest {
     database = this,
     savedCourseDao = savedCourseDao(),
     courseDetailDao = courseDetailDao(),
+    courseSyllabusDao = courseSyllabusDao(),
     courseModuleDao = courseModuleDao(),
   )
 

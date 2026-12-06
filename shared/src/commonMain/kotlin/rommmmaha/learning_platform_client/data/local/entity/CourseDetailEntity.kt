@@ -20,7 +20,6 @@ data class CourseDetailEntity(
   @PrimaryKey
   @ColumnInfo(name = "course_id")
   val courseId: Long,
-  val syllabus: String?,
   @ColumnInfo(name = "duration_hours")
   val durationHours: Int?,
   @ColumnInfo(name = "total_lessons")

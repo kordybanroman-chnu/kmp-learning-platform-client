@@ -10,9 +10,11 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 import rommmmaha.learning_platform_client.data.local.dao.CourseDetailDao
 import rommmmaha.learning_platform_client.data.local.dao.CourseModuleDao
+import rommmmaha.learning_platform_client.data.local.dao.CourseSyllabusDao
 import rommmmaha.learning_platform_client.data.local.dao.SavedCourseDao
 import rommmmaha.learning_platform_client.data.local.entity.CourseDetailEntity
 import rommmmaha.learning_platform_client.data.local.entity.CourseModuleEntity
+import rommmmaha.learning_platform_client.data.local.entity.CourseSyllabusEntity
 import rommmmaha.learning_platform_client.data.local.entity.SavedCourseEntity
 
 const val DATABASE_FILE_NAME = "learning_platform.db"
@@ -21,9 +23,10 @@ const val DATABASE_FILE_NAME = "learning_platform.db"
   entities = [
     SavedCourseEntity::class,
     CourseDetailEntity::class,
+    CourseSyllabusEntity::class,
     CourseModuleEntity::class,
   ],
-  version = 3,
+  version = 4,
   exportSchema = true,
   autoMigrations = [
     AutoMigration(from = 1, to = 2),
@@ -34,6 +37,7 @@ const val DATABASE_FILE_NAME = "learning_platform.db"
 abstract class LearningPlatformDatabase : RoomDatabase() {
   abstract fun savedCourseDao(): SavedCourseDao
   abstract fun courseDetailDao(): CourseDetailDao
+  abstract fun courseSyllabusDao(): CourseSyllabusDao
   abstract fun courseModuleDao(): CourseModuleDao
 }
 
@@ -47,6 +51,7 @@ fun getRoomDatabase(
   builder: RoomDatabase.Builder<LearningPlatformDatabase>,
 ): LearningPlatformDatabase =
   builder
+    .addMigrations(MIGRATION_3_4)
     .setDriver(BundledSQLiteDriver())
     .setQueryCoroutineContext(Dispatchers.IO)
     .build()

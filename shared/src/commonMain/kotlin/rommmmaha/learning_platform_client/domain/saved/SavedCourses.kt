@@ -6,9 +6,11 @@ import kotlinx.coroutines.flow.map
 import rommmmaha.learning_platform_client.data.local.LearningPlatformDatabase
 import rommmmaha.learning_platform_client.data.local.dao.CourseDetailDao
 import rommmmaha.learning_platform_client.data.local.dao.CourseModuleDao
+import rommmmaha.learning_platform_client.data.local.dao.CourseSyllabusDao
 import rommmmaha.learning_platform_client.data.local.dao.SavedCourseDao
 import rommmmaha.learning_platform_client.data.local.entity.CourseDetailEntity
 import rommmmaha.learning_platform_client.data.local.entity.CourseModuleEntity
+import rommmmaha.learning_platform_client.data.local.entity.CourseSyllabusEntity
 import rommmmaha.learning_platform_client.data.local.entity.SavedCourseEntity
 import rommmmaha.learning_platform_client.data.local.relation.SavedCourseWithDetailAndModules
 import rommmmaha.learning_platform_client.domain.catalog.Course
@@ -44,6 +46,7 @@ class RoomSavedCoursesRepository(
   private val database: LearningPlatformDatabase,
   private val savedCourseDao: SavedCourseDao,
   private val courseDetailDao: CourseDetailDao,
+  private val courseSyllabusDao: CourseSyllabusDao,
   private val courseModuleDao: CourseModuleDao,
 ) : SavedCoursesRepository {
 
@@ -57,7 +60,7 @@ class RoomSavedCoursesRepository(
       row?.let {
         SavedCourseDetail(
           course = it.course.toCourse(),
-          syllabus = it.detail?.syllabus,
+          syllabus = it.syllabus?.content,
           durationHours = it.detail?.durationHours,
           totalLessons = it.detail?.totalLessons ?: 0,
         )
@@ -89,11 +92,16 @@ class RoomSavedCoursesRepository(
         courseDetailDao.insert(
           CourseDetailEntity(
             courseId = course.id,
-            syllabus = overview.syllabus,
             durationHours = overview.durationHours,
             totalLessons = overview.totalLessons,
           ),
         )
+        val syllabus = overview.syllabus
+        if (syllabus.isNullOrBlank()) {
+          courseSyllabusDao.deleteById(course.id)
+        } else {
+          courseSyllabusDao.insert(CourseSyllabusEntity(course.id, syllabus))
+        }
         courseModuleDao.deleteByCourseId(course.id)
         courseModuleDao.insert(
           overview.modules.map { module ->
@@ -109,6 +117,7 @@ class RoomSavedCoursesRepository(
         )
       } else {
         courseDetailDao.deleteById(course.id)
+        courseSyllabusDao.deleteById(course.id)
         courseModuleDao.deleteByCourseId(course.id)
       }
     }
@@ -117,6 +126,7 @@ class RoomSavedCoursesRepository(
   override suspend fun remove(courseId: Long) {
     database.withWriteTransaction {
       courseModuleDao.deleteByCourseId(courseId)
+      courseSyllabusDao.deleteById(courseId)
       courseDetailDao.deleteById(courseId)
       savedCourseDao.deleteById(courseId)
     }
@@ -151,7 +161,7 @@ class RemoveSavedCourseUseCase(private val repository: SavedCoursesRepository) {
 
 private fun SavedCourseWithDetailAndModules.toSavedCourse(): SavedCourse = SavedCourse(
   course = course.toCourse(),
-  syllabus = detail?.syllabus,
+  syllabus = syllabus?.content,
   durationHours = detail?.durationHours,
   totalLessons = detail?.totalLessons ?: 0,
   modules = modules
