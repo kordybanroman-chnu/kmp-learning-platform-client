@@ -77,7 +77,7 @@ class RoomSavedCoursesRepository(
           courseId = course.id,
           title = course.title,
           categories = course.categories.joinToString(","),
-          instructorName = course.instructor,
+          instructor = course.instructor,
           price = course.price,
           seatsAvailable = course.seats,
           ratingAvg = course.rating,
@@ -171,7 +171,7 @@ private fun SavedCourseWithDetailAndModules.toSavedCourse(): SavedCourse = Saved
 private fun SavedCourseEntity.toCourse(): Course = Course(
   id = courseId,
   title = title,
-  instructor = instructorName,
+  instructor = instructor,
   categories = categories.split(",").filter { it.isNotBlank() },
   price = price,
   seats = seatsAvailable,

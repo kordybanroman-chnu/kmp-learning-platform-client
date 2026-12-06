@@ -43,6 +43,25 @@ class MigrationTest {
     }
     connection.close()
   }
+
+  @Test
+  fun migrate2To3_renamesInstructorColumn() = runBlocking {
+    helper.createDatabase(2).apply {
+      execSQL(
+        "INSERT INTO saved_courses " +
+          "(course_id, title, categories, instructor_name, price, seats_available, rating_avg, review_count, saved_at) " +
+          "VALUES (1, 'Kotlin', 'Mobile', 'Old Instructor', 1200.0, 10, 4.5, 7, 100)",
+      )
+      close()
+    }
+
+    val connection = helper.runMigrationsAndValidate(3)
+
+    connection.querySingleRow("SELECT instructor FROM saved_courses WHERE course_id = 1") {
+      assertEquals("Old Instructor", getText(0))
+    }
+    connection.close()
+  }
 }
 
 internal fun SQLiteConnection.querySingleRow(
