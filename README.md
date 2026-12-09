@@ -4,7 +4,7 @@
 
 UI і логіка написані один раз на Kotlin Multiplatform (Compose Multiplatform) і працюють на Android і Desktop. Різні лише точки входу і кілька платформних функцій.
 
-На цьому етапі виконана лабораторна 10: база Room пройшла три міграції до версії 4. Каталог з мережі та збережені курси працюють на одному екрані з нижньою навігацією, старі файли бази відкриваються без втрати даних.
+На цьому етапі виконана лабораторна 11: база Room пройшла три міграції до версії 4, мапери і ViewModel закриті unit-тестами, база даних перевіряється інструментальним тестом на пристрої. Каталог з мережі та збережені курси працюють на одному екрані з нижньою навігацією, старі файли бази відкриваються без втрати даних.
 
 ## Структура
 
@@ -163,3 +163,12 @@ Desktop-пакет збирається у `.deb`, `.msi` або `.dmg` чере
 | Збереження id і зв'язків після 3 → 4 | `MigrationTest.migrate3To4_movesSyllabusAndKeepsRelations` перевіряє `course_id`, join із `saved_courses`, `course_syllabi` і модулі |
 | Тести кожної міграції | `shared/src/jvmTest/.../MigrationTest.kt`, 5 тестів |
 | Перенесений опис у збережених курсах | `CourseSyllabusEntity`, `SavedCourseWithDetail.syllabus`, `SavedCourse.syllabus` |
+
+## Відповідність лабораторній 11
+
+| Вимога | Де в коді |
+| --- | --- |
+| Unit-тести маперів DTO і сутностей | `CatalogMapperTest`: `CourseDto.toCourse`, мапінг сторінки, огляду, модулів і відгуків у `NetworkCatalogRepository`; `SavedCoursesMapperTest`: `SavedCourseEntity.toCourse` з розбором `categories` і `SavedCourseWithDetailAndModules.toSavedCourse` з сортуванням модулів; `AuthMapperTest`: `AuthSession.toUser`. Мапери мають видимість `internal` |
+| Unit-тести ViewModel | `OnboardingViewModelTest`, `AuthViewModelTest`, `CatalogViewModelTest`, `SavedCoursesViewModelTest`, `MainViewModelTest` у `shared/src/jvmTest/.../ui/`; `CoursePagingSourceTest` окремо. Фейки репозиторіїв лежать у `FakeRepositories.kt`, `Main` підміняється на `StandardTestDispatcher` з `kotlinx-coroutines-test` |
+| Інструментальний тест бази даних | `androidApp/src/androidTest/.../LearningPlatformDatabaseInstrumentedTest.kt`: вставка курсу з деталями, описом і модулями, читання зв'язків, каскадне видалення, `REPLACE` і `update` через DAO на in-memory Room |
+| Запуск тестів | `./gradlew :shared:jvmTest` проходить 53 тести; `./gradlew :androidApp:connectedDebugAndroidTest` запускає інструментальний тест на пристрої або емуляторі |

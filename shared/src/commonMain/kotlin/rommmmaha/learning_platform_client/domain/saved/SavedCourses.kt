@@ -159,7 +159,7 @@ class RemoveSavedCourseUseCase(private val repository: SavedCoursesRepository) {
   suspend operator fun invoke(courseId: Long) = repository.remove(courseId)
 }
 
-private fun SavedCourseWithDetailAndModules.toSavedCourse(): SavedCourse = SavedCourse(
+internal fun SavedCourseWithDetailAndModules.toSavedCourse(): SavedCourse = SavedCourse(
   course = course.toCourse(),
   syllabus = syllabus?.content,
   durationHours = detail?.durationHours,
@@ -178,7 +178,7 @@ private fun SavedCourseWithDetailAndModules.toSavedCourse(): SavedCourse = Saved
     },
 )
 
-private fun SavedCourseEntity.toCourse(): Course = Course(
+internal fun SavedCourseEntity.toCourse(): Course = Course(
   id = courseId,
   title = title,
   instructor = instructor,

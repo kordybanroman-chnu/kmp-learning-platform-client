@@ -14,6 +14,9 @@ dependencies {
   implementation(project(":shared"))
 
   implementation(libs.androidx.activity.compose)
+  androidTestImplementation(libs.androidx.test.ext.junit)
+  androidTestImplementation(libs.androidx.test.runner)
+  androidTestImplementation(libs.kotlinx.coroutines.core)
 }
 
 android {
@@ -26,6 +29,7 @@ android {
     targetSdk = libs.versions.android.targetSdk.get().toInt()
     versionCode = 1
     versionName = "1.0"
+    testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
   }
   packaging {
     resources {

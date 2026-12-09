@@ -85,7 +85,7 @@ class NetworkAuthRepository(
   override fun currentUser(): AuthUser? = store.current()?.toUser()
 }
 
-private fun AuthSession.toUser(): AuthUser = AuthUser(
+internal fun AuthSession.toUser(): AuthUser = AuthUser(
   id = userId,
   email = email,
   displayName = displayName,

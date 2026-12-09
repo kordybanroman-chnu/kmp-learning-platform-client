@@ -96,7 +96,7 @@ class NetworkCatalogRepository(private val api: CatalogApi) : CatalogRepository 
   }
 }
 
-private fun CourseDto.toCourse(): Course = Course(
+internal fun CourseDto.toCourse(): Course = Course(
   id = id,
   title = title,
   instructor = instructorName,
